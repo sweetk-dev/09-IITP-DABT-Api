@@ -98,7 +98,7 @@ public class PoiTourBfFacilityController {
         description = "시도 코드로 무장애 관광지 시설 목록을 전체 조회합니다."
     )
     public ResponseEntity<ApiResDto<List<PoiTourBfFacility>>> getTourBfFacilitiesBySido(
-            @Parameter(description = "시도 코드 (7자리)", required = true, example = "91100000")
+            @Parameter(description = "시도 코드 (7자리, 예: 경기 9410000 · 서울 9110000)", required = true, example = "9410000")
             @PathVariable String sidoCode,
             HttpServletRequest request) {
         
@@ -107,6 +107,9 @@ public class PoiTourBfFacilityController {
         try {
             List<PoiTourBfFacility> result = tourBfFacilityReadService.getTourBfFacilitiesBySido(sidoCode);
             return ResponseEntity.ok(ApiResDto.success(result));
+        } catch (BusinessException e) {
+            // 입력 오류(400)·없는 자료(404) 등은 그대로 내보낸다. 아래 Exception 처리에 걸리면 모두 500 이 된다
+            throw e;
         } catch (Exception e) {
             log.error("[{}] : {}", request.getRequestURI(), e.getMessage());
             throw new BusinessException(ErrorCode.INTERNAL_SERVER_ERROR);
@@ -119,7 +122,7 @@ public class PoiTourBfFacilityController {
         description = "시도 코드로 무장애 관광지 시설 목록을 페이징하여 조회합니다."
     )
     public ResponseEntity<ApiResDto<PageRes<PoiTourBfFacility>>> getTourBfFacilitiesBySidoPaging(
-            @Parameter(description = "시도 코드 (7자리)", required = true, example = "91100000")
+            @Parameter(description = "시도 코드 (7자리, 예: 경기 9410000 · 서울 9110000)", required = true, example = "9410000")
             @PathVariable String sidoCode,
             @Valid @ParameterObject PageReq page,
             HttpServletRequest request) {
@@ -129,6 +132,9 @@ public class PoiTourBfFacilityController {
         try {
             PageRes<PoiTourBfFacility> result = tourBfFacilityReadService.getTourBfFacilitiesBySidoPaging(sidoCode, page);
             return ResponseEntity.ok(ApiResDto.success(result));
+        } catch (BusinessException e) {
+            // 입력 오류(400)·없는 자료(404) 등은 그대로 내보낸다. 아래 Exception 처리에 걸리면 모두 500 이 된다
+            throw e;
         } catch (Exception e) {
             log.error("[{}] : {}", request.getRequestURI(), e.getMessage());
             throw new BusinessException(ErrorCode.INTERNAL_SERVER_ERROR);
@@ -144,7 +150,7 @@ public class PoiTourBfFacilityController {
     @GetMapping("/search")
     @Operation(
         summary = "무장애 관광지 시설 카테고리 검색 (전체 결과)",
-        description = "시설명, 시도코드, 장애인시설로 무장애 관광지 시설을 검색합니다. 검색 조건이 없으면 빈 결과를 반환합니다."
+        description = "시설명, 시도코드, 장애인시설로 무장애 관광지 시설을 검색합니다. 검색 조건이 하나도 없으면 400(입력 오류)을 반환합니다."
     )
     public ResponseEntity<ApiResDto<List<PoiTourBfFacility>>> searchByCategory(
             @Valid @ParameterObject PoiTourBfFacilitySearchCatReq searchKeys,
@@ -160,6 +166,9 @@ public class PoiTourBfFacilityController {
             
             log.debug("[{}] : {}", request.getRequestURI(), searchKeys != null ? searchKeys.toString() : "null");
             return ResponseEntity.ok(ApiResDto.success(searchRet));
+        } catch (BusinessException e) {
+            // 입력 오류(400)·없는 자료(404) 등은 그대로 내보낸다. 아래 Exception 처리에 걸리면 모두 500 이 된다
+            throw e;
         } catch (Exception e) {
             log.error("[{}] : {}", request.getRequestURI(), e.getMessage());
             throw new BusinessException(ErrorCode.INTERNAL_SERVER_ERROR);
@@ -169,7 +178,7 @@ public class PoiTourBfFacilityController {
     @GetMapping("/search/paging")
     @Operation(
         summary = "무장애 관광지 시설 카테고리 검색 (페이징)",
-        description = "시설명, 시도코드, 장애인시설로 무장애 관광지 시설을 페이징하여 검색합니다. 검색 조건이 없으면 빈 페이지를 반환합니다."
+        description = "시설명, 시도코드, 장애인시설로 무장애 관광지 시설을 페이징하여 검색합니다. 검색 조건이 하나도 없으면 400(입력 오류)을 반환합니다."
     )
     public ResponseEntity<ApiResDto<PageRes<PoiTourBfFacility>>> searchByCategoryPaging(
             @Valid @ParameterObject PageReq page,
@@ -186,6 +195,9 @@ public class PoiTourBfFacilityController {
             
             log.debug("[{}] : {}", request.getRequestURI(), searchKeys != null ? searchKeys.toString() : "null");
             return ResponseEntity.ok(ApiResDto.success(searchRet));
+        } catch (BusinessException e) {
+            // 입력 오류(400)·없는 자료(404) 등은 그대로 내보낸다. 아래 Exception 처리에 걸리면 모두 500 이 된다
+            throw e;
         } catch (Exception e) {
             log.error("[{}] : {}", request.getRequestURI(), e.getMessage());
             throw new BusinessException(ErrorCode.INTERNAL_SERVER_ERROR);

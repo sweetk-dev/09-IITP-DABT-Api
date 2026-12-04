@@ -108,7 +108,7 @@ public class PoiTourBfFacilityReadService extends PoiService{
 
         // 검색 조건이 없는 경우 빈 결과 반환
         if (!hasSearchConditions(searchReq)) {
-            throw new BusinessException(ErrorCode.INVALID_INPUT_VALUE);
+            throw new BusinessException(ErrorCode.INVALID_INPUT_VALUE, "검색 조건(fcltName, sidoCode, toiletYn 등 시설 여부)이 하나 이상 필요합니다.");
         }
 
         return tourBfFacilityRepository.findByCategoryConditions(
@@ -129,7 +129,7 @@ public class PoiTourBfFacilityReadService extends PoiService{
 
         // 검색 조건이 없는 경우 빈 페이지 반환
         if ( !hasSearchConditions(searchReq)) {
-            throw new BusinessException(ErrorCode.INVALID_INPUT_VALUE);
+            throw new BusinessException(ErrorCode.INVALID_INPUT_VALUE, "검색 조건(fcltName, sidoCode, toiletYn 등 시설 여부)이 하나 이상 필요합니다.");
         }
 
         DbOffSet dbOffSet = setDbOffset(pageReq);

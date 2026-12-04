@@ -70,6 +70,9 @@ public class PoiSubwayElevatorController {
         try {
             List<PoiSubwayElevator> result = subwayElevatorReadService.getAllSubwayElevators();
             return ResponseEntity.ok(ApiResDto.success(result));
+        } catch (BusinessException e) {
+            // 입력 오류(400)·없는 자료(404) 등은 그대로 내보낸다. 아래 Exception 처리에 걸리면 모두 500 이 된다
+            throw e;
         } catch (Exception e) {
             log.error("[{}] : {}", request.getRequestURI(), e.getMessage());
             throw new BusinessException(ErrorCode.INTERNAL_SERVER_ERROR);
@@ -87,6 +90,9 @@ public class PoiSubwayElevatorController {
         try {
             PageRes<PoiSubwayElevator> result = subwayElevatorReadService.getAllSubwayElevators(page);
             return ResponseEntity.ok(ApiResDto.success(result));
+        } catch (BusinessException e) {
+            // 입력 오류(400)·없는 자료(404) 등은 그대로 내보낸다. 아래 Exception 처리에 걸리면 모두 500 이 된다
+            throw e;
         } catch (Exception e) {
             log.error("[{}] : {}", request.getRequestURI(), e.getMessage());
             throw new BusinessException(ErrorCode.INTERNAL_SERVER_ERROR);
@@ -103,7 +109,7 @@ public class PoiSubwayElevatorController {
         description = "시도 코드로 지하철 엘리베이터 목록을 조회합니다. 전체 결과를 반환합니다."
     )
     public ResponseEntity<ApiResDto<List<PoiSubwayElevator>>> getSubwayElevatorsBySido(
-            @Parameter(description = "시도 코드 (7자리)", required = true, example = "91100000")
+            @Parameter(description = "시도 코드 (7자리, 예: 서울 9110000)", required = true, example = "9110000")
             @PathVariable String sidoCode,
             HttpServletRequest request) {
         
@@ -112,6 +118,9 @@ public class PoiSubwayElevatorController {
         try {
             List<PoiSubwayElevator> result = subwayElevatorReadService.getSubwayElevatorsBySido(sidoCode);
             return ResponseEntity.ok(ApiResDto.success(result));
+        } catch (BusinessException e) {
+            // 입력 오류(400)·없는 자료(404) 등은 그대로 내보낸다. 아래 Exception 처리에 걸리면 모두 500 이 된다
+            throw e;
         } catch (Exception e) {
             log.error("[{}] : {}", request.getRequestURI(), e.getMessage());
             throw new BusinessException(ErrorCode.INTERNAL_SERVER_ERROR);
@@ -124,7 +133,7 @@ public class PoiSubwayElevatorController {
         description = "시도 코드로 지하철 엘리베이터 목록을 조회합니다. 페이징 처리된 결과를 반환합니다."
     )
     public ResponseEntity<ApiResDto<PageRes<PoiSubwayElevator>>> getSubwayElevatorsBySidoPaging(
-            @Parameter(description = "시도 코드 (7자리)", required = true, example = "91100000")
+            @Parameter(description = "시도 코드 (7자리, 예: 서울 9110000)", required = true, example = "9110000")
             @PathVariable String sidoCode,
             @Valid @ParameterObject PageReq page,
             HttpServletRequest request) {
@@ -134,6 +143,9 @@ public class PoiSubwayElevatorController {
         try {
             PageRes<PoiSubwayElevator> result = subwayElevatorReadService.getSubwayElevatorsBySidoPaging(sidoCode, page);
             return ResponseEntity.ok(ApiResDto.success(result));
+        } catch (BusinessException e) {
+            // 입력 오류(400)·없는 자료(404) 등은 그대로 내보낸다. 아래 Exception 처리에 걸리면 모두 500 이 된다
+            throw e;
         } catch (Exception e) {
             log.error("[{}] : {}", request.getRequestURI(), e.getMessage());
             throw new BusinessException(ErrorCode.INTERNAL_SERVER_ERROR);
@@ -151,9 +163,9 @@ public class PoiSubwayElevatorController {
         description = "시도 코드와 시군구 코드로 지하철 엘리베이터 목록을 조회합니다. 전체 결과를 반환합니다."
     )
     public ResponseEntity<ApiResDto<List<PoiSubwayElevator>>> getSubwayElevatorsBySigungu(
-            @Parameter(description = "시도 코드 (7자리)", required = true, example = "91100000")
+            @Parameter(description = "시도 코드 (7자리, 예: 서울 9110000)", required = true, example = "9110000")
             @PathVariable String sidoCode,
-            @Parameter(description = "시군구 코드 (11자리)", required = true, example = "1111000000")
+            @Parameter(description = "시군구 코드 (10자리, 예: 서울 강남구 1168000000)", required = true, example = "1168000000")
             @PathVariable String sigunguCode,
             HttpServletRequest request) {
         
@@ -162,6 +174,9 @@ public class PoiSubwayElevatorController {
         try {
             List<PoiSubwayElevator> result = subwayElevatorReadService.getSubwayElevatorsBySigungu(sidoCode, sigunguCode);
             return ResponseEntity.ok(ApiResDto.success(result));
+        } catch (BusinessException e) {
+            // 입력 오류(400)·없는 자료(404) 등은 그대로 내보낸다. 아래 Exception 처리에 걸리면 모두 500 이 된다
+            throw e;
         } catch (Exception e) {
             log.error("[{}] : {}", request.getRequestURI(), e.getMessage());
             throw new BusinessException(ErrorCode.INTERNAL_SERVER_ERROR);
@@ -174,9 +189,9 @@ public class PoiSubwayElevatorController {
         description = "시도 코드와 시군구 코드로 지하철 엘리베이터 목록을 조회합니다. 페이징 처리된 결과를 반환합니다."
     )
     public ResponseEntity<ApiResDto<PageRes<PoiSubwayElevator>>> getSubwayElevatorsBySigunguPaging(
-            @Parameter(description = "시도 코드 (7자리)", required = true, example = "91100000")
+            @Parameter(description = "시도 코드 (7자리, 예: 서울 9110000)", required = true, example = "9110000")
             @PathVariable String sidoCode,
-            @Parameter(description = "시군구 코드 (11자리)", required = true, example = "1111000000")
+            @Parameter(description = "시군구 코드 (10자리, 예: 서울 강남구 1168000000)", required = true, example = "1168000000")
             @PathVariable String sigunguCode,
             @Valid @ParameterObject PageReq page,
             HttpServletRequest request) {
@@ -186,6 +201,9 @@ public class PoiSubwayElevatorController {
         try {
             PageRes<PoiSubwayElevator> result = subwayElevatorReadService.getSubwayElevatorsBySigunguPaging(sidoCode, sigunguCode, page);
             return ResponseEntity.ok(ApiResDto.success(result));
+        } catch (BusinessException e) {
+            // 입력 오류(400)·없는 자료(404) 등은 그대로 내보낸다. 아래 Exception 처리에 걸리면 모두 500 이 된다
+            throw e;
         } catch (Exception e) {
             log.error("[{}] : {}", request.getRequestURI(), e.getMessage());
             throw new BusinessException(ErrorCode.INTERNAL_SERVER_ERROR);
@@ -216,6 +234,9 @@ public class PoiSubwayElevatorController {
             
             log.debug("[{}] : {}", request.getRequestURI(), searchKeys != null ? searchKeys.toString() : "null");
             return ResponseEntity.ok(ApiResDto.success(searchRet));
+        } catch (BusinessException e) {
+            // 입력 오류(400)·없는 자료(404) 등은 그대로 내보낸다. 아래 Exception 처리에 걸리면 모두 500 이 된다
+            throw e;
         } catch (Exception e) {
             log.error("[{}] : {}", request.getRequestURI(), e.getMessage());
             throw new BusinessException(ErrorCode.INTERNAL_SERVER_ERROR);
@@ -243,6 +264,9 @@ public class PoiSubwayElevatorController {
             
             log.debug("[{}] : {}", request.getRequestURI(), searchKeys != null ? searchKeys.toString() : "null");
             return ResponseEntity.ok(ApiResDto.success(searchRet));
+        } catch (BusinessException e) {
+            // 입력 오류(400)·없는 자료(404) 등은 그대로 내보낸다. 아래 Exception 처리에 걸리면 모두 500 이 된다
+            throw e;
         } catch (Exception e) {
             log.error("[{}] : {}", request.getRequestURI(), e.getMessage());
             throw new BusinessException(ErrorCode.INTERNAL_SERVER_ERROR);

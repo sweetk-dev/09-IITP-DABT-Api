@@ -18,7 +18,7 @@ public class PoiPublicToilet {
     @JsonProperty("toilet_id")
     private Integer toiletId;
 
-    @Schema(description = "시도 코드", example = "11")
+    @Schema(description = "시도 코드 (7자리)", example = "9110000")
     @JsonProperty("sido_code")
     private String sidoCode;
 

@@ -105,7 +105,7 @@ public class PoiPublicToiletInfoReadService extends PoiService {
         log.debug("공중 화장실 카테고리 검색 요청 - 검색조건: {}", searchReq);
 
         if(!hasSearchConditions(searchReq)) {
-            throw new BusinessException(ErrorCode.INVALID_INPUT_VALUE);
+            throw new BusinessException(ErrorCode.INVALID_INPUT_VALUE, "검색 조건(toiletName, sidoCode, toiletType, open24hYn)이 하나 이상 필요합니다.");
         }
 
         return toiletRepository.findByCategoryConditions(
@@ -122,7 +122,7 @@ public class PoiPublicToiletInfoReadService extends PoiService {
         log.debug("공중 화장실 카테고리 검색 요청 - 검색조건: {}, 페이지: {}", searchReq, pageReq);
 
         if(!hasSearchConditions(searchReq)) {
-            throw new BusinessException(ErrorCode.INVALID_INPUT_VALUE);
+            throw new BusinessException(ErrorCode.INVALID_INPUT_VALUE, "검색 조건(toiletName, sidoCode, toiletType, open24hYn)이 하나 이상 필요합니다.");
         }
 
         DbOffSet dbOffSet = setDbOffset(pageReq);

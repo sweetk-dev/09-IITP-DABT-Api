@@ -18,7 +18,7 @@ public class PoiPublicToiletSearchCatReq {
     @Size(min = 2, message = "화장실명은 최소 2글자 이상이어야 합니다")
     private String toiletName;
     
-    @Schema(description = "시도 코드 (7자리)", example = "91100000",
+    @Schema(description = "시도 코드 (7자리)", example = "9110000",
                 allowableValues = {"9110000",
                                     "9260000","9270000",  "9280000","9290000",
                                     "9300000","9310000","9360000",
