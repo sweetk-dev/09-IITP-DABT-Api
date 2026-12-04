@@ -1,6 +1,6 @@
 # 09-IITP-DABT-Api
 
-![version](https://img.shields.io/badge/version-v1.6.1-blue)
+![version](https://img.shields.io/badge/version-v2.0.0-blue)
 
 9.모델 연동 API 모듈
 
@@ -242,9 +242,19 @@ sudo journalctl -u iitp-api -f    # 실시간 로그 보기
 
 ### 장애인 고용 API (`/api/v1/emp/...`) — 원천 판(edition) 선택
 고용 데이터는 원천 파일의 과거 판을 지우지 않고 함께 보관하며, 각 행에 원천 판 기준일(`srcBaseDt`, YYYY-MM-DD)을 기록한다.
-- **연도 컬럼이 없는 9종** (구직자 `/job/seeker`, 구인 `/job/posting`, 훈련센터 이용 `/center/usage`, 고용의무 현황 `/obligation/status`, 고용컨설팅 `/emp/consul-his`, 신규고용장려금 `/emp/incentive`, 표준사업장 `/workplace/standard`, 전문인력 교육과정 `/edu/training/staff`, 발달장애인 지원기관 `/dev/support-org`): 기본은 **가장 최근 판**만 돌려준다. `baseDt=YYYY-MM-DD` 를 주면 그 기준일 판만 조회한다(형식 오류 400, 없는 판은 빈 결과). 페이징 API 의 총 건수도 같은 판 기준이다.
+- **연도 컬럼이 없는 9종** (구직자 집계 `/job/seeker/stats/*`, 구인 `/job/posting`, 훈련센터 이용 `/center/usage`, 고용의무 현황 `/obligation/status`, 고용컨설팅 `/emp/consul-his`, 신규고용장려금 `/emp/incentive`, 표준사업장 `/workplace/standard`, 전문인력 교육과정 `/edu/training/staff`, 발달장애인 지원기관 `/dev/support-org`): 기본은 **가장 최근 판**만 돌려준다. `baseDt=YYYY-MM-DD` 를 주면 그 기준일 판만 조회한다(형식 오류 400, 없는 판은 빈 결과). 페이징 API 의 총 건수도 같은 판 기준이다.
 - **연도 컬럼이 있는 5종** (지역별 고용 현황 `/emp/region`, 산업별 의무고용 `/obligation/industry`, 의무고용 사업체 현황 `/obligation/fulfillment`, 부담금감면 연계고용사업장 `/workplace/burden-redct`, 창업넷 강좌 `/edu/lecture/startup`): 연도마다 한 판이라 판 선택 없이 **최신 연도부터** 돌려주며, 응답에 `year` 와 `srcBaseDt` 를 함께 준다.
 - 장애유형별 고용현황 `/obligation/dis-type` 은 판 기준일이 없다.
+
+### 장애인 구직자 현황 집계 (`/api/v1/emp/job/seeker/stats/...`)
+원천(한국장애인고용공단 장애인 구직자 현황)은 구직자 한 사람이 한 행인 자료다. 개별 행은 제공하지 않고, 소수 칸을 가린 집계표 2종만 제공한다(v2.0.0 에서 레코드 조회 `/job/seeker` 를 없앴다).
+- **표 A** `/job/seeker/stats/age` — 시도 × 장애유형 × 중증여부 × 연령대(10세 단위)
+- **표 B** `/job/seeker/stats/sigungu` — 시도 × 시군구 × 장애유형 × 중증여부. 시군구는 희망지역의 두 번째 낱말이며 구는 시로 합친다(예: 안양시 = 만안구 + 동안구)
+- 시도는 17개 시도 약칭으로 정규화하고, 시도를 특정하지 않은 희망지역(전체·전국·기타)은 `전국·기타` 로 묶는다
+- 선택 인자: `baseDt`(원천 판, 생략 시 최신 판), `sido`(약칭·정식 이름 모두 가능), `disabilityType`, `severity` — 필터는 가리기를 마친 표에서 행만 고른다
+- 칸마다 `count` 와 `countText` 를 준다. 1~4명 칸은 `countText="5 미만"`, `count=null`
+- 두 표는 (시도·장애유형·중증여부) 묶음의 인원 합이 같아서, 가린 칸이 다른 표의 합에서 역산될 수 있다. 이런 칸이 생기는 묶음에서만 보이는 칸 중 가장 작은 칸을 추가로 가린다(`countText="비공개"`). 가린 칸의 값 범위(1~4, 5 이상)까지 써서 값이 하나로 정해지는 칸이 없어질 때까지 반복하고, 더 가릴 칸이 없는 묶음은 표 B 의 시군구 칸을 `기타(통합)` 한 칸으로 합친다
+- 0명 칸과 표 밖의 합계(전체 인원, 시도별 총계 등)는 제공하지 않는다. 원천 판마다 같은 기준으로 다시 계산한다
 
 ### 지역(시군·구·읍면동) 단위 등록장애인 (`/api/v1/basic/housing/reg/...`)
 - **시군구별**: `/reg/sggSevGen/info`·`/latest`·`/{statYear}` — KOSIS 「장애인현황」 시군구별,장애정도별,성별 등록장애인수(DT_11761_N009). 구가 있는 시는 구 단위만 있고 시 합계 행이 없다(예: 안양시 = 만안구 + 동안구)

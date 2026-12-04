@@ -5,7 +5,6 @@ import com.sweetk.iitp.api.dto.common.PageRes;
 import com.sweetk.iitp.api.dto.emp.*;
 import com.sweetk.iitp.api.dto.emp.mapper.*;
 import com.sweetk.iitp.api.entity.emp.EmpDisJobPostingEntity;
-import com.sweetk.iitp.api.entity.emp.EmpDisJobseekerEntity;
 import com.sweetk.iitp.api.repository.emp.EmpDisRespository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -25,20 +24,7 @@ import java.util.List;
 public class EmpDisReadService {
     private final EmpDisRespository repository;
 
-    //#####################################
-    //## 01. 장애인 구직자 현황
-    //#####################################
-    public PageRes<EmpDisJobseekerDto> getAllJobSeekers(PageReq page, LocalDate baseDt) {
-        Page<EmpDisJobseekerEntity> entityPage = repository.findAllJobSeekers(baseDt, page.toPageable());
-        List<EmpDisJobseekerDto> dtoList = EmpDisJobseekerMapper.toDtoList(entityPage.getContent());
-        return new PageRes<>(dtoList, page.toPageable(), entityPage.getTotalElements());
-    }
-
-    public PageRes<EmpDisJobseekerDto> getJobSeekersBySearchKeys(EmpSearchReqJobSeeker searchReq, PageReq page, LocalDate baseDt) {
-        Page<EmpDisJobseekerEntity> entityPage = repository.findJobSeekersBySearchKey(searchReq, baseDt, page.toPageable());
-        List<EmpDisJobseekerDto> dtoList = EmpDisJobseekerMapper.toDtoList(entityPage.getContent());
-        return new PageRes<>(dtoList, page.toPageable(), entityPage.getTotalElements());
-    }
+    // 01. 장애인 구직자 현황은 개별 행을 내보내지 않는다 — 집계는 EmpDisJobseekerStatService
 
 
     //#####################################

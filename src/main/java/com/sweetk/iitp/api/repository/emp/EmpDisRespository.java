@@ -1,7 +1,6 @@
 package com.sweetk.iitp.api.repository.emp;
 
 import com.sweetk.iitp.api.dto.emp.EmpSearchReqJobPost;
-import com.sweetk.iitp.api.dto.emp.EmpSearchReqJobSeeker;
 import com.sweetk.iitp.api.entity.emp.*;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -16,9 +15,7 @@ import java.util.List;
  * 연도 컬럼이 있는 5개 표는 연도마다 한 판이라 판 조건 없이 최신 연도 먼저 돌려준다.</p>
  */
 public interface EmpDisRespository {
-    //01. 장애인 구직자 현황 EmpDisJobseekerRepository
-    Page<EmpDisJobseekerEntity> findAllJobSeekers(LocalDate baseDt, Pageable pageable);
-    Page<EmpDisJobseekerEntity> findJobSeekersBySearchKey(EmpSearchReqJobSeeker searchReq, LocalDate baseDt, Pageable pageable);
+    //01. 장애인 구직자 현황 — 개별 행 조회 없음. 집계용 조회는 EmpDisJobseekerStatRepository
 
     //02. 발달장애인훈련센터 이용자현황 EmpDisCenterUsageRepository
     List<EmpDisCenterUsageEntity> finAllCenterUsages(LocalDate baseDt);
@@ -103,7 +100,5 @@ public interface EmpDisRespository {
 //    List<EmpDisJobPostingEntity> findJobPostingByJobTypeAndCompanyType(String jobType, String companyType);
 //    List<EmpDisJobPostingEntity> findJobPostingBySalaryAmountGreaterThanEqual(Integer minSalary);
 
-    // EmpDisJobseekerStatusRepository 주요 메서드 예시
-    // ... (동일하게 주요 메서드 선언)
     // 나머지 EmpDis*Repository도 주요 메서드 선언
 }

@@ -6,6 +6,7 @@ import com.sweetk.iitp.api.dto.common.PageRes;
 import com.sweetk.iitp.api.dto.emp.*;
 import com.sweetk.iitp.api.exception.BusinessException;
 import com.sweetk.iitp.api.exception.ErrorCode;
+import com.sweetk.iitp.api.service.emp.EmpDisJobseekerStatService;
 import com.sweetk.iitp.api.service.emp.EmpDisReadService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -39,6 +40,7 @@ import static com.sweetk.iitp.api.constant.ApiConstants.ApiPath.API_V1_EMP;
 @Tag(name = "장애인 고용 관련 데이터 API V1", description = "장애인 고용 관련 데이터 OpenApi V1")
 public class EmpDisController {
     private final EmpDisReadService readService;
+    private final EmpDisJobseekerStatService jobseekerStatService;
 
     /**
      * 판 기준일(baseDt) 파라미터 설명 — 연도 컬럼이 없어 과거 판이 함께 보관되는 9개 API 공통.
@@ -81,35 +83,65 @@ public class EmpDisController {
 
 
     //#####################################
-    //## 01. 장애인 구직자 현황
+    //## 01. 장애인 구직자 현황 (집계)
     //#####################################
-    @GetMapping("/job/seeker")
+    // 원천은 구직자 한 사람이 한 행인 자료라, 개별 행은 공개하지 않고 소수 칸을 가린 집계표 2종만 제공한다.
+    // 두 표는 (시도·장애유형·중증여부) 묶음의 인원 합이 같다. 가리기 규칙은 JobseekerStatCalculator 참고.
+
+    static final String JOBSEEKER_STAT_DESC =
+            "한국장애인고용공단 장애인 구직자 현황을 집계해 제공합니다. 개별 구직자 단위 자료는 제공하지 않습니다. "
+            + "1~4명 칸은 '5 미만', 연령대 표와 시군구 표를 맞춰 계산하면 값이 확정되는 칸은 '비공개'로 표시하며 "
+            + "(count 는 null), 0명 칸과 합계는 제공하지 않습니다. 원천 판마다 같은 기준으로 계산합니다.";
+
+    @GetMapping("/job/seeker/stats/age")
     @Operation(
-            summary = "장애인 구직자 검색 조회 (paging)",
-            description = "한국장애인고용공단 장애인 구직자 검색 (원천 파일의 판별 보관: 기본은 최신 판, baseDt 로 과거 판 선택)"
+            summary = "장애인 구직자 집계 — 시도 × 장애유형 × 중증여부 × 연령대",
+            description = JOBSEEKER_STAT_DESC
     )
-    public ResponseEntity<ApiResDto<PageRes<EmpDisJobseekerDto>>> searchJobSeeker(
-            @Valid @ParameterObject PageReq page,
-            @Valid @ParameterObject EmpSearchReqJobSeeker searchKeys,
+    public ResponseEntity<ApiResDto<EmpDisJobseekerStatRes<EmpDisJobseekerAgeStatDto>>> getJobSeekerAgeStats(
             @Parameter(description = BASE_DT_DESC, example = "2025-12-31")
             @RequestParam(value = "baseDt", required = false) String baseDt,
+            @Parameter(description = "시도 (약칭 또는 정식 이름, 예: 경기·경기도·전국·기타). 생략하면 전체", example = "경기")
+            @RequestParam(value = "sido", required = false) String sido,
+            @Parameter(description = "장애유형 (예: 지체장애). 생략하면 전체", example = "지체장애")
+            @RequestParam(value = "disabilityType", required = false) String disabilityType,
+            @Parameter(description = "중증여부 (중증 / 경증). 생략하면 전체", example = "중증")
+            @RequestParam(value = "severity", required = false) String severity,
             HttpServletRequest request) {
-
         // 판 기준일 검증은 try 밖에서: 형식 오류를 400 그대로 내보내기 위함 (parseBaseDt 주석 참고)
         LocalDate edition = parseBaseDt(baseDt);
 
         try {
-            PageRes<EmpDisJobseekerDto> searchRet = null;
+            return ResponseEntity.ok(ApiResDto.success(
+                    jobseekerStatService.getAgeTable(edition, sido, disabilityType, severity)));
+        } catch (Exception e) {
+            log.error("[{}] : {}", request.getRequestURI(), e.getMessage());
+            throw new BusinessException(ErrorCode.INTERNAL_SERVER_ERROR);
+        }
+    }
 
-            //검색 키워드 확인
-            if (searchKeys == null) {
-                searchRet = readService.getAllJobSeekers(page, edition);
-            } else {
-                searchRet = readService.getJobSeekersBySearchKeys(searchKeys, page, edition);
-            }
+    @GetMapping("/job/seeker/stats/sigungu")
+    @Operation(
+            summary = "장애인 구직자 집계 — 시도 × 시군구 × 장애유형 × 중증여부",
+            description = JOBSEEKER_STAT_DESC + " 시군구는 희망지역의 두 번째 낱말이며 구는 시로 합칩니다. "
+                    + "역산을 막으려고 시군구를 합친 칸은 '기타(통합)'으로 표시합니다."
+    )
+    public ResponseEntity<ApiResDto<EmpDisJobseekerStatRes<EmpDisJobseekerRegionStatDto>>> getJobSeekerRegionStats(
+            @Parameter(description = BASE_DT_DESC, example = "2025-12-31")
+            @RequestParam(value = "baseDt", required = false) String baseDt,
+            @Parameter(description = "시도 (약칭 또는 정식 이름, 예: 경기·경기도·전국·기타). 생략하면 전체", example = "경기")
+            @RequestParam(value = "sido", required = false) String sido,
+            @Parameter(description = "장애유형 (예: 지체장애). 생략하면 전체", example = "지체장애")
+            @RequestParam(value = "disabilityType", required = false) String disabilityType,
+            @Parameter(description = "중증여부 (중증 / 경증). 생략하면 전체", example = "중증")
+            @RequestParam(value = "severity", required = false) String severity,
+            HttpServletRequest request) {
+        // 판 기준일 검증은 try 밖에서: 형식 오류를 400 그대로 내보내기 위함 (parseBaseDt 주석 참고)
+        LocalDate edition = parseBaseDt(baseDt);
 
-            log.debug("[{}] : {}", request.getRequestURI(), searchKeys.toString());
-            return ResponseEntity.ok(ApiResDto.success(searchRet));
+        try {
+            return ResponseEntity.ok(ApiResDto.success(
+                    jobseekerStatService.getRegionTable(edition, sido, disabilityType, severity)));
         } catch (Exception e) {
             log.error("[{}] : {}", request.getRequestURI(), e.getMessage());
             throw new BusinessException(ErrorCode.INTERNAL_SERVER_ERROR);

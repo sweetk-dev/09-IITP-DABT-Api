@@ -3,7 +3,7 @@
   "info": {
     "title": "DABT Open API Documentation",
     "description": "DABT Open API 문서입니다.",
-    "version": "v0.0.12"
+    "version": "v0.0.13"
   },
   "servers": [
     {
@@ -5431,81 +5431,15 @@
         }
       }
     },
-    "/api/v1/emp/job/seeker": {
+    "/api/v1/emp/job/seeker/stats/sigungu": {
       "get": {
         "tags": [
           "장애인 고용 관련 데이터 API V1"
         ],
-        "summary": "장애인 구직자 검색 조회 (paging)",
-        "description": "한국장애인고용공단 장애인 구직자 검색 (원천 파일의 판별 보관: 기본은 최신 판, baseDt 로 과거 판 선택)",
-        "operationId": "searchJobSeeker",
+        "summary": "장애인 구직자 집계 — 시도 × 시군구 × 장애유형 × 중증여부",
+        "description": "한국장애인고용공단 장애인 구직자 현황을 집계해 제공합니다. 개별 구직자 단위 자료는 제공하지 않습니다. 1~4명 칸은 '5 미만', 연령대 표와 시군구 표를 맞춰 계산하면 값이 확정되는 칸은 '비공개'로 표시하며 (count 는 null), 0명 칸과 합계는 제공하지 않습니다. 원천 판마다 같은 기준으로 계산합니다. 시군구는 희망지역의 두 번째 낱말이며 구는 시로 합칩니다. 역산을 막으려고 시군구를 합친 칸은 '기타(통합)'으로 표시합니다.",
+        "operationId": "getJobSeekerRegionStats",
         "parameters": [
-          {
-            "name": "page",
-            "in": "query",
-            "description": "페이지 번호, 0 이상.",
-            "required": true,
-            "schema": {
-              "minimum": 0,
-              "type": "string",
-              "description": "페이지 번호, 0 이상."
-            }
-          },
-          {
-            "name": "size",
-            "in": "query",
-            "description": "페이지 사이즈 , 20 이상.",
-            "required": true,
-            "schema": {
-              "minimum": 2,
-              "type": "string",
-              "description": "페이지 사이즈 , 20 이상."
-            }
-          },
-          {
-            "name": "salaryType",
-            "in": "query",
-            "description": "급여 형태(옵션)",
-            "required": false,
-            "schema": {
-              "type": "string",
-              "description": "급여 형태(옵션)",
-              "example": "hourly",
-              "enum": [
-                "hourly",
-                "monthly"
-              ]
-            },
-            "example": "hourly"
-          },
-          {
-            "name": "jobType",
-            "in": "query",
-            "description": "업종(2글자 이상) (옵션)",
-            "required": false,
-            "schema": {
-              "maxLength": 2147483647,
-              "minLength": 2,
-              "type": "string",
-              "description": "업종(2글자 이상) (옵션)",
-              "example": "세탁원"
-            },
-            "example": "세탁원"
-          },
-          {
-            "name": "region",
-            "in": "query",
-            "description": "희망 지역(2글자 이상) (옵션)",
-            "required": false,
-            "schema": {
-              "maxLength": 2147483647,
-              "minLength": 2,
-              "type": "string",
-              "description": "희망 지역(2글자 이상) (옵션)",
-              "example": "보령시"
-            },
-            "example": "보령시"
-          },
           {
             "name": "baseDt",
             "in": "query",
@@ -5515,6 +5449,36 @@
               "type": "string"
             },
             "example": "2025-12-31"
+          },
+          {
+            "name": "sido",
+            "in": "query",
+            "description": "시도 (약칭 또는 정식 이름, 예: 경기·경기도·전국·기타). 생략하면 전체",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "경기"
+          },
+          {
+            "name": "disabilityType",
+            "in": "query",
+            "description": "장애유형 (예: 지체장애). 생략하면 전체",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "지체장애"
+          },
+          {
+            "name": "severity",
+            "in": "query",
+            "description": "중증여부 (중증 / 경증). 생략하면 전체",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "중증"
           }
         ],
         "responses": {
@@ -5523,7 +5487,71 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ApiResDtoPageResEmpDisJobseekerDto"
+                  "$ref": "#/components/schemas/ApiResDtoEmpDisJobseekerStatResEmpDisJobseekerRegionStatDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/emp/job/seeker/stats/age": {
+      "get": {
+        "tags": [
+          "장애인 고용 관련 데이터 API V1"
+        ],
+        "summary": "장애인 구직자 집계 — 시도 × 장애유형 × 중증여부 × 연령대",
+        "description": "한국장애인고용공단 장애인 구직자 현황을 집계해 제공합니다. 개별 구직자 단위 자료는 제공하지 않습니다. 1~4명 칸은 '5 미만', 연령대 표와 시군구 표를 맞춰 계산하면 값이 확정되는 칸은 '비공개'로 표시하며 (count 는 null), 0명 칸과 합계는 제공하지 않습니다. 원천 판마다 같은 기준으로 계산합니다.",
+        "operationId": "getJobSeekerAgeStats",
+        "parameters": [
+          {
+            "name": "baseDt",
+            "in": "query",
+            "description": "원천 판 기준일 (YYYY-MM-DD, 예: 2025-12-31). 원천 파일의 과거 판을 함께 보관하므로, 이 값을 주면 그 기준일 판의 데이터만 조회합니다. 생략하면 가장 최근 판을 조회합니다. 응답 항목 srcBaseDt 로 각 데이터의 판 기준일을 확인할 수 있습니다. 형식이 틀리거나 없는 날짜면 400, 해당 기준일 판이 없으면 빈 결과를 돌려줍니다.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "2025-12-31"
+          },
+          {
+            "name": "sido",
+            "in": "query",
+            "description": "시도 (약칭 또는 정식 이름, 예: 경기·경기도·전국·기타). 생략하면 전체",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "경기"
+          },
+          {
+            "name": "disabilityType",
+            "in": "query",
+            "description": "장애유형 (예: 지체장애). 생략하면 전체",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "지체장애"
+          },
+          {
+            "name": "severity",
+            "in": "query",
+            "description": "중증여부 (중증 / 경증). 생략하면 전체",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "중증"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResDtoEmpDisJobseekerStatResEmpDisJobseekerAgeStatDto"
                 }
               }
             }
@@ -16839,7 +16867,7 @@
         },
         "description": "장애인 의무고용 사업체 장애유형별 고용현황"
       },
-      "ApiResDtoPageResEmpDisJobseekerDto": {
+      "ApiResDtoEmpDisJobseekerStatResEmpDisJobseekerRegionStatDto": {
         "type": "object",
         "properties": {
           "success": {
@@ -16848,7 +16876,7 @@
             "example": true
           },
           "data": {
-            "$ref": "#/components/schemas/PageResEmpDisJobseekerDto"
+            "$ref": "#/components/schemas/EmpDisJobseekerStatResEmpDisJobseekerRegionStatDto"
           },
           "status": {
             "type": "string",
@@ -16932,47 +16960,18 @@
         },
         "description": "공통 응답 포맷"
       },
-      "EmpDisJobseekerDto": {
+      "EmpDisJobseekerRegionStatDto": {
         "type": "object",
         "properties": {
-          "seqNo": {
-            "type": "integer",
-            "description": "순번",
-            "format": "int32",
-            "example": 1
-          },
-          "regDate": {
+          "sido": {
             "type": "string",
-            "description": "등록일",
-            "format": "date",
-            "example": "2024-01-01"
+            "description": "희망 시도 (17개 시도 약칭, 시도를 특정하지 않은 희망지역은 '전국·기타')",
+            "example": "경기"
           },
-          "age": {
-            "type": "integer",
-            "description": "나이",
-            "format": "int32",
-            "example": 30
-          },
-          "region": {
+          "sigungu": {
             "type": "string",
-            "description": "지역",
-            "example": "서울"
-          },
-          "jobType": {
-            "type": "string",
-            "description": "직종",
-            "example": "사무직"
-          },
-          "salaryType": {
-            "type": "string",
-            "description": "임금형태",
-            "example": "월급"
-          },
-          "salaryAmount": {
-            "type": "integer",
-            "description": "임금액",
-            "format": "int32",
-            "example": 2500000
+            "description": "희망 시군구 (희망지역의 두 번째 낱말, 구는 시로 합침). 없으면 '시군구 미지정', 역산을 막으려고 시군구를 합친 칸은 '기타(통합)'",
+            "example": "안양시"
           },
           "disabilityType": {
             "type": "string",
@@ -16984,50 +16983,199 @@
             "description": "중증여부",
             "example": "중증"
           },
-          "orgType": {
-            "type": "string",
-            "description": "기관유형",
-            "example": "공공기관"
+          "count": {
+            "type": "integer",
+            "description": "인원. 가린 칸(countText 가 '5 미만' 또는 '비공개')은 null",
+            "format": "int64",
+            "nullable": true,
+            "example": 12
           },
-          "srcBaseDt": {
+          "countText": {
             "type": "string",
-            "description": "원천 판 기준일 (YYYY-MM-DD). 원천 파일이 기준으로 삼는 날짜이며, 아직 기록되지 않은 데이터는 null",
-            "format": "date",
-            "example": "2025-12-31"
+            "description": "인원 표시: 숫자, '5 미만'(1~4명), '비공개'(다른 칸 역산을 막으려고 가린 칸)",
+            "example": "12"
           }
         },
-        "description": "장애인 구직자 현황 DTO"
+        "description": "장애인 구직자 집계 — 표 B 칸 (시도 × 시군구 × 장애유형 × 중증여부)"
       },
-      "PageResEmpDisJobseekerDto": {
+      "EmpDisJobseekerStatResEmpDisJobseekerRegionStatDto": {
         "type": "object",
         "properties": {
-          "content": {
+          "srcBaseDt": {
+            "type": "string",
+            "description": "원천 판 기준일 (YYYY-MM-DD). 기록되지 않은 판이면 null",
+            "format": "date",
+            "example": "2025-12-31"
+          },
+          "disclosureRule": {
+            "type": "string",
+            "description": "공개 기준 안내",
+            "example": "1~4명 칸은 '5 미만', 두 표를 맞춰 값이 확정되는 칸은 '비공개'로 표시. 0명 칸과 합계는 제공하지 않음"
+          },
+          "items": {
             "type": "array",
-            "description": "현재 페이지의 데이터 목록",
+            "description": "집계 칸 목록",
             "items": {
-              "$ref": "#/components/schemas/EmpDisJobseekerDto"
+              "$ref": "#/components/schemas/EmpDisJobseekerRegionStatDto"
             }
-          },
-          "page": {
-            "type": "integer",
-            "description": "현재 페이지 번호",
-            "format": "int32",
-            "example": 1
-          },
-          "size": {
-            "type": "integer",
-            "description": "페이지당 항목 수",
-            "format": "int32",
-            "example": 10
-          },
-          "total": {
-            "type": "integer",
-            "description": "전체 항목 수",
-            "format": "int64",
-            "example": 100
           }
         },
-        "description": "페이징 처리된 응답 데이터"
+        "description": "장애인 구직자 집계표"
+      },
+      "ApiResDtoEmpDisJobseekerStatResEmpDisJobseekerAgeStatDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "description": "성공 여부",
+            "example": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/EmpDisJobseekerStatResEmpDisJobseekerAgeStatDto"
+          },
+          "status": {
+            "type": "string",
+            "description": "응답 코드",
+            "example": "200",
+            "enum": [
+              "100 CONTINUE",
+              "101 SWITCHING_PROTOCOLS",
+              "102 PROCESSING",
+              "103 EARLY_HINTS",
+              "103 CHECKPOINT",
+              "200 OK",
+              "201 CREATED",
+              "202 ACCEPTED",
+              "203 NON_AUTHORITATIVE_INFORMATION",
+              "204 NO_CONTENT",
+              "205 RESET_CONTENT",
+              "206 PARTIAL_CONTENT",
+              "207 MULTI_STATUS",
+              "208 ALREADY_REPORTED",
+              "226 IM_USED",
+              "300 MULTIPLE_CHOICES",
+              "301 MOVED_PERMANENTLY",
+              "302 FOUND",
+              "302 MOVED_TEMPORARILY",
+              "303 SEE_OTHER",
+              "304 NOT_MODIFIED",
+              "305 USE_PROXY",
+              "307 TEMPORARY_REDIRECT",
+              "308 PERMANENT_REDIRECT",
+              "400 BAD_REQUEST",
+              "401 UNAUTHORIZED",
+              "402 PAYMENT_REQUIRED",
+              "403 FORBIDDEN",
+              "404 NOT_FOUND",
+              "405 METHOD_NOT_ALLOWED",
+              "406 NOT_ACCEPTABLE",
+              "407 PROXY_AUTHENTICATION_REQUIRED",
+              "408 REQUEST_TIMEOUT",
+              "409 CONFLICT",
+              "410 GONE",
+              "411 LENGTH_REQUIRED",
+              "412 PRECONDITION_FAILED",
+              "413 PAYLOAD_TOO_LARGE",
+              "413 REQUEST_ENTITY_TOO_LARGE",
+              "414 URI_TOO_LONG",
+              "414 REQUEST_URI_TOO_LONG",
+              "415 UNSUPPORTED_MEDIA_TYPE",
+              "416 REQUESTED_RANGE_NOT_SATISFIABLE",
+              "417 EXPECTATION_FAILED",
+              "418 I_AM_A_TEAPOT",
+              "419 INSUFFICIENT_SPACE_ON_RESOURCE",
+              "420 METHOD_FAILURE",
+              "421 DESTINATION_LOCKED",
+              "422 UNPROCESSABLE_ENTITY",
+              "423 LOCKED",
+              "424 FAILED_DEPENDENCY",
+              "425 TOO_EARLY",
+              "426 UPGRADE_REQUIRED",
+              "428 PRECONDITION_REQUIRED",
+              "429 TOO_MANY_REQUESTS",
+              "431 REQUEST_HEADER_FIELDS_TOO_LARGE",
+              "451 UNAVAILABLE_FOR_LEGAL_REASONS",
+              "500 INTERNAL_SERVER_ERROR",
+              "501 NOT_IMPLEMENTED",
+              "502 BAD_GATEWAY",
+              "503 SERVICE_UNAVAILABLE",
+              "504 GATEWAY_TIMEOUT",
+              "505 HTTP_VERSION_NOT_SUPPORTED",
+              "506 VARIANT_ALSO_NEGOTIATES",
+              "507 INSUFFICIENT_STORAGE",
+              "508 LOOP_DETECTED",
+              "509 BANDWIDTH_LIMIT_EXCEEDED",
+              "510 NOT_EXTENDED",
+              "511 NETWORK_AUTHENTICATION_REQUIRED"
+            ]
+          },
+          "error": {
+            "$ref": "#/components/schemas/ErrInfoDto"
+          }
+        },
+        "description": "공통 응답 포맷"
+      },
+      "EmpDisJobseekerAgeStatDto": {
+        "type": "object",
+        "properties": {
+          "sido": {
+            "type": "string",
+            "description": "희망 시도 (17개 시도 약칭, 시도를 특정하지 않은 희망지역은 '전국·기타')",
+            "example": "경기"
+          },
+          "disabilityType": {
+            "type": "string",
+            "description": "장애유형",
+            "example": "지체장애"
+          },
+          "severity": {
+            "type": "string",
+            "description": "중증여부",
+            "example": "중증"
+          },
+          "ageGroup": {
+            "type": "string",
+            "description": "연령대 (10세 단위)",
+            "example": "30대"
+          },
+          "count": {
+            "type": "integer",
+            "description": "인원. 가린 칸(countText 가 '5 미만' 또는 '비공개')은 null",
+            "format": "int64",
+            "nullable": true,
+            "example": 128
+          },
+          "countText": {
+            "type": "string",
+            "description": "인원 표시: 숫자, '5 미만'(1~4명), '비공개'(다른 칸 역산을 막으려고 가린 칸)",
+            "example": "128"
+          }
+        },
+        "description": "장애인 구직자 집계 — 표 A 칸 (시도 × 장애유형 × 중증여부 × 연령대)"
+      },
+      "EmpDisJobseekerStatResEmpDisJobseekerAgeStatDto": {
+        "type": "object",
+        "properties": {
+          "srcBaseDt": {
+            "type": "string",
+            "description": "원천 판 기준일 (YYYY-MM-DD). 기록되지 않은 판이면 null",
+            "format": "date",
+            "example": "2025-12-31"
+          },
+          "disclosureRule": {
+            "type": "string",
+            "description": "공개 기준 안내",
+            "example": "1~4명 칸은 '5 미만', 두 표를 맞춰 값이 확정되는 칸은 '비공개'로 표시. 0명 칸과 합계는 제공하지 않음"
+          },
+          "items": {
+            "type": "array",
+            "description": "집계 칸 목록",
+            "items": {
+              "$ref": "#/components/schemas/EmpDisJobseekerAgeStatDto"
+            }
+          }
+        },
+        "description": "장애인 구직자 집계표"
       },
       "ApiResDtoPageResEmpDisJobPostingDto": {
         "type": "object",
@@ -18555,7 +18703,7 @@
           },
           "data": {
             "type": "string",
-            "description": "수치 값",
+            "description": "수치 값. 원천 수치가 숫자가 아닌 칸은 원래 표기(예: \"-\")",
             "example": "251277"
           },
           "lstChnDe": {
