@@ -6,15 +6,21 @@ import com.sweetk.iitp.api.service.emp.jobseeker.JobseekerStatCalculator.Result;
 import com.sweetk.iitp.api.service.emp.jobseeker.JobseekerStatCalculator.SourceRow;
 import org.junit.jupiter.api.Test;
 
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 /**
  * 구직자 집계표 소수 칸 가리기 검증.
@@ -170,6 +176,184 @@ class JobseekerStatCalculatorTest {
     }
 
     // ------------------------------------------------------------------
+    // 실제 규모·실제 표기 시험
+    // ------------------------------------------------------------------
+
+    @Test
+    void 실제_규모_묶음에서_독립_판정기와_결과가_같다() {
+        // 연령대 10개 × 시군구 최대 40개, 인원 20~400명인 묶음 — 실제 판(2025-12-31)의 묶음 크기 범위
+        Random rnd = new Random(1204);
+        int primaryDetermined = 0;
+        for (int t = 0; t < 150; t++) {
+            List<SourceRow> rows = realisticGroup(rnd, "경기도", "지체장애", "중증");
+            long total = rows.stream().mapToLong(SourceRow::count).sum();
+            long cap = Math.max(40, 2 * total);
+
+            // 1차만 적용한 표: 두 판정기가 확정 칸 수를 똑같이 세야 한다
+            Result p = primaryOnly(rows);
+            int analytic = JobseekerStatCalculator.countDeterminedCells(p);
+            assertThat(SumSetOracle.countDetermined(p, cap)).as("1차만, 시험 %d", t).isEqualTo(analytic);
+            primaryDetermined += analytic;
+
+            // 최종 결과: 두 판정기 모두 0
+            Result r = JobseekerStatCalculator.calculate(rows);
+            assertThat(JobseekerStatCalculator.countDeterminedCells(r)).isZero();
+            assertThat(SumSetOracle.countDetermined(r, cap)).as("최종, 시험 %d", t).isZero();
+        }
+        // 시험 자료가 1차만으로는 역산되는 경우를 실제로 만들어 냈는지 (0 이면 이 시험은 아무것도 확인하지 못한 것)
+        assertThat(primaryDetermined).isGreaterThanOrEqualTo(10);
+    }
+
+    @Test
+    void 더_가릴_칸도_합칠_칸도_없으면_그_묶음의_표B를_내보내지_않는다() {
+        // 표 A: 10·20·30·40대 각 1명(모두 5 미만) / 표 B: 시군구 하나 4명(5 미만) → 1+1+1+1 = 4 로 모두 확정
+        List<SourceRow> rows = List.of(
+                row("경기도 안양시", "지체장애", "중증", 15, 1),
+                row("경기도 안양시", "지체장애", "중증", 25, 1),
+                row("경기도 안양시", "지체장애", "중증", 35, 1),
+                row("경기도 안양시", "지체장애", "중증", 45, 1));
+        Result r = JobseekerStatCalculator.calculate(rows);
+
+        assertThat(r.omittedGroups()).isEqualTo(1);
+        assertThat(r.tableB()).isEmpty();
+        assertThat(r.tableA()).hasSize(4).allSatisfy(c -> assertThat(c.mark()).isEqualTo(Mark.LT5));
+        assertThat(JobseekerStatCalculator.countDeterminedCells(r)).isZero();
+        assertThat(SumSetOracle.countDetermined(r, 40)).isZero();
+    }
+
+    @Test
+    void 묶음끼리는_서로_영향을_주지_않는다() {
+        Random rnd = new Random(31);
+        for (int t = 0; t < 30; t++) {
+            List<SourceRow> g1 = realisticGroup(rnd, "서울특별시", "시각장애", "경증");
+            List<SourceRow> g2 = realisticGroup(rnd, "경기도", "지체장애", "중증");
+            List<SourceRow> both = new ArrayList<>(g1);
+            both.addAll(g2);
+
+            Result r1 = JobseekerStatCalculator.calculate(g1);
+            Result r2 = JobseekerStatCalculator.calculate(g2);
+            Result rb = JobseekerStatCalculator.calculate(both);
+
+            Set<Cell> sepA = new HashSet<>(r1.tableA());
+            sepA.addAll(r2.tableA());
+            Set<Cell> sepB = new HashSet<>(r1.tableB());
+            sepB.addAll(r2.tableB());
+            assertThat(new HashSet<>(rb.tableA())).isEqualTo(sepA);
+            assertThat(new HashSet<>(rb.tableB())).isEqualTo(sepB);
+        }
+    }
+
+    @Test
+    void 입력_순서가_달라도_결과가_같다() {
+        Random rnd = new Random(77);
+        for (int t = 0; t < 30; t++) {
+            List<SourceRow> rows = new ArrayList<>(realisticGroup(rnd, "부산광역시", "청각장애", "경증"));
+            rows.addAll(realisticGroup(rnd, "부산광역시", "청각장애", "중증"));
+            Result first = JobseekerStatCalculator.calculate(rows);
+            Collections.shuffle(rows, rnd);
+            Result again = JobseekerStatCalculator.calculate(rows);
+            assertThat(again.tableA()).isEqualTo(first.tableA());
+            assertThat(again.tableB()).isEqualTo(first.tableB());
+        }
+    }
+
+    @Test
+    void 원천에_나온_희망지역_표기는_모두_시도로_정규화된다() throws Exception {
+        List<String> regions = regionSamples();
+        assertThat(regions).hasSizeGreaterThan(200);
+        Set<String> etcOnly = Set.of("전체", "전국", "기타");
+        for (String region : regions) {
+            String first = region.isBlank() ? "" : region.trim().split("\\s+")[0];
+            assertThat(JobseekerStatCalculator.isKnownSido(region)).as(region).isTrue();
+            String sido = JobseekerStatCalculator.sido(region);
+            assertThat(JobseekerStatCalculator.SIDO_ORDER).as(region).contains(sido);
+            if (!first.isEmpty() && !etcOnly.contains(first)) {
+                assertThat(sido).as("시도를 특정한 표기가 '전국·기타'로 빠짐: %s", region)
+                        .isNotEqualTo(JobseekerStatCalculator.SIDO_ETC);
+            }
+            String sg = JobseekerStatCalculator.sigungu(region);
+            assertThat(sg).as(region).isNotBlank().doesNotContain("(");
+        }
+        // 정식 이름과 약칭이 같은 시도로 모인다
+        Set<String> sidos = regions.stream().map(JobseekerStatCalculator::sido).collect(Collectors.toSet());
+        assertThat(sidos).hasSize(JobseekerStatCalculator.SIDO_ORDER.size());
+    }
+
+    @Test
+    void 시도_목록에_없는_표기는_전국기타로_넣고_따로_알린다() {
+        List<SourceRow> rows = List.of(
+                row("새도 새시", "지체장애", "중증", 31, 7),
+                row("경기도 안양시", "지체장애", "중증", 31, 7));
+        Result r = JobseekerStatCalculator.calculate(rows);
+        assertThat(r.unmappedRegionTokens()).containsExactly("새도");
+        assertThat(r.tableB()).anySatisfy(c -> assertThat(c.sido()).isEqualTo(JobseekerStatCalculator.SIDO_ETC));
+        assertThat(JobseekerStatCalculator.calculate(List.of(rows.get(1))).unmappedRegionTokens()).isEmpty();
+    }
+
+    // ------------------------------------------------------------------
+
+    /** 한 묶음(시도·장애유형·중증)의 원천 자료 — 시군구는 몇 곳에 몰리고 나머지는 드문 실제 분포를 흉내 낸다 */
+    private static List<SourceRow> realisticGroup(Random rnd, String sidoName, String type, String sev) {
+        int cities = 1 + rnd.nextInt(40);
+        int persons = 20 + rnd.nextInt(381);
+        Map<String, Long> agg = new LinkedHashMap<>();
+        for (int k = 0; k < persons; k++) {
+            int city = (int) Math.min(cities - 1, Math.floor(Math.pow(rnd.nextDouble(), 2.2) * cities));
+            int age = 15 + rnd.nextInt(70);
+            agg.merge(sidoName + " 시" + city + "|" + age, 1L, Long::sum);
+        }
+        List<SourceRow> rows = new ArrayList<>();
+        agg.forEach((k, n) -> {
+            String[] x = k.split("\\|");
+            rows.add(row(x[0], type, sev, Integer.parseInt(x[1]), n));
+        });
+        return rows;
+    }
+
+    /** 1차 억제만 적용한 표 (계산기의 집계 규칙을 그대로 따라 만든다) */
+    private static Result primaryOnly(List<SourceRow> rows) {
+        Map<String, long[]> a = new LinkedHashMap<>();
+        Map<String, long[]> b = new LinkedHashMap<>();
+        Map<String, String[]> aKey = new LinkedHashMap<>();
+        Map<String, String[]> bKey = new LinkedHashMap<>();
+        for (SourceRow r : rows) {
+            String sd = JobseekerStatCalculator.sido(r.region());
+            String sg = JobseekerStatCalculator.sigungu(r.region());
+            String ag = Integer.toString(JobseekerStatCalculator.ageGroup(r.age()));
+            String ka = sd + "|" + r.disabilityType() + "|" + r.severity() + "|" + ag;
+            String kb = sd + "|" + sg + "|" + r.disabilityType() + "|" + r.severity();
+            a.computeIfAbsent(ka, k -> new long[1])[0] += r.count();
+            b.computeIfAbsent(kb, k -> new long[1])[0] += r.count();
+            aKey.putIfAbsent(ka, new String[]{sd, r.disabilityType(), r.severity(), ag});
+            bKey.putIfAbsent(kb, new String[]{sd, sg, r.disabilityType(), r.severity()});
+        }
+        List<Cell> ca = new ArrayList<>();
+        List<Cell> cb = new ArrayList<>();
+        a.forEach((k, v) -> {
+            String[] x = aKey.get(k);
+            ca.add(new Cell(x[0], null, x[1], x[2], Integer.parseInt(x[3]), v[0], v[0] < 5 ? Mark.LT5 : Mark.NONE));
+        });
+        b.forEach((k, v) -> {
+            String[] x = bKey.get(k);
+            cb.add(new Cell(x[0], x[1], x[2], x[3], null, v[0], v[0] < 5 ? Mark.LT5 : Mark.NONE));
+        });
+        return new Result(ca, cb, 0, 0);
+    }
+
+    private static List<String> regionSamples() throws Exception {
+        var in = JobseekerStatCalculatorTest.class.getResourceAsStream("/jobseeker/region_samples.txt");
+        assertNotNull(in);
+        List<String> out = new ArrayList<>();
+        try (BufferedReader br = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8))) {
+            String line;
+            while ((line = br.readLine()) != null) {
+                if (!line.startsWith("#")) {
+                    out.add(line);
+                }
+            }
+        }
+        return out;
+    }
 
     private static Cell cell(boolean tableA, int i, long v, Random rnd) {
         Mark m = v < 5 ? Mark.LT5 : (rnd.nextInt(4) == 0 ? Mark.SECONDARY : Mark.NONE);

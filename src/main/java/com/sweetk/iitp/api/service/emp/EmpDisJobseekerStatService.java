@@ -100,6 +100,10 @@ public class EmpDisJobseekerStatService {
         }
         log.info("[jobseeker-stat] edition={} persons={} cellsA={} cellsB={} mergedGroups={} omittedGroups={}",
                 key, r.totalPersons(), r.tableA().size(), r.tableB().size(), r.mergedGroups(), r.omittedGroups());
+        if (!r.unmappedRegionTokens().isEmpty()) {
+            // 시도 목록에 없는 표기는 '전국·기타'로 들어간다. 원천 표기가 바뀐 것이므로 목록 보강이 필요하다
+            log.warn("[jobseeker-stat] edition={} 시도 목록에 없는 희망지역 표기 {}", key, r.unmappedRegionTokens());
+        }
         cache.put(key, new Cached(fp, r));
         return r;
     }
