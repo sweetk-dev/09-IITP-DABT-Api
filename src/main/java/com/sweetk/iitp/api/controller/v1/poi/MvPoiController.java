@@ -68,6 +68,9 @@ public class MvPoiController {
         try {
             List<MvPoi> result = mvPoiReadService.getPoiByCategoryType(categoryType.getCode());
             return ResponseEntity.ok(ApiResDto.success(result));
+        } catch (BusinessException e) {
+            // 입력 오류(400)·없는 자료(404) 등은 그대로 내보낸다. 아래 Exception 처리에 걸리면 모두 500 이 된다
+            throw e;
         } catch (Exception e) {
             log.error("[{}] : {}", request.getRequestURI(), e.getMessage());
             throw new BusinessException(ErrorCode.INTERNAL_SERVER_ERROR);
@@ -89,6 +92,9 @@ public class MvPoiController {
         try {
             PageRes<MvPoi> result = mvPoiReadService.getPoiByCategoryTypePaging(categoryType.getCode(), page);
             return ResponseEntity.ok(ApiResDto.success(result));
+        } catch (BusinessException e) {
+            // 입력 오류(400)·없는 자료(404) 등은 그대로 내보낸다. 아래 Exception 처리에 걸리면 모두 500 이 된다
+            throw e;
         } catch (Exception e) {
             log.error("[{}] : {}", request.getRequestURI(), e.getMessage());
             throw new BusinessException(ErrorCode.INTERNAL_SERVER_ERROR);
@@ -117,6 +123,9 @@ public class MvPoiController {
 
             log.debug("[{}] : {}", request.getRequestURI(), searchKeys.toString());
             return ResponseEntity.ok(ApiResDto.success(searchRet));
+        } catch (BusinessException e) {
+            // 입력 오류(400)·없는 자료(404) 등은 그대로 내보낸다. 아래 Exception 처리에 걸리면 모두 500 이 된다
+            throw e;
         } catch (Exception e) {
             log.error("[{}] : {}", request.getRequestURI(), e.getMessage());
             throw new BusinessException(ErrorCode.INTERNAL_SERVER_ERROR);
@@ -146,6 +155,9 @@ public class MvPoiController {
 
             log.debug("[{}] : {}", request.getRequestURI(), searchKeys.toString());
             return ResponseEntity.ok(ApiResDto.success(searchRet));
+        } catch (BusinessException e) {
+            // 입력 오류(400)·없는 자료(404) 등은 그대로 내보낸다. 아래 Exception 처리에 걸리면 모두 500 이 된다
+            throw e;
         } catch (Exception e) {
             log.error("[{}] : {}", request.getRequestURI(), e.getMessage());
             throw new BusinessException(ErrorCode.INTERNAL_SERVER_ERROR);

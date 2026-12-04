@@ -125,7 +125,7 @@ public class MvPoiRepositoryImpl implements MvPoiRepositoryCustom {
     }
 
     public PoiPageResult findAllWithPagingCount(int offset, int size) {
-        StringBuilder sql = new StringBuilder(SQL_MV_DTO_QUERY).append(SQL_MV_ORDER_BY);
+        StringBuilder sql = new StringBuilder(SQL_MV_DTO_QUERY_WITH_COUNT).append(SQL_MV_ORDER_BY);
         sql = RepositoryUtils.addQueryOffset(sql, offset, size);
         log.debug("[MvPoi] 전체 조회 쿼리(with count): {}", sql);
 
@@ -153,11 +153,8 @@ public class MvPoiRepositoryImpl implements MvPoiRepositoryCustom {
 
     public List<MvPoi> findByCategoryType(String categoryType) {
         StringBuilder sql = new StringBuilder(SQL_MV_DTO_QUERY)
-                .append(" AND (")
-                .append(SQL_MV_ORDER_BY)
-                .append(" ? '")
-                .append(RepositoryUtils.escapeSql(categoryType))
-                .append("')")
+                .append(" AND ")
+                .append(categoryCondition(categoryType))
                 .append(SQL_MV_ORDER_BY);
 
         log.debug("[MvPoi] 카테고리별 조회 쿼리: {}", sql);
@@ -182,12 +179,9 @@ public class MvPoiRepositoryImpl implements MvPoiRepositoryCustom {
 
 
     public PoiPageResult findByCategoryTypeWithPagingCount(String categoryType, int offset, int size) {
-        StringBuilder sql = new StringBuilder(SQL_MV_DTO_QUERY)
-                .append(" AND (")
-                .append(SQL_MV_ORDER_BY)
-                .append(" ? '")
-                .append(RepositoryUtils.escapeSql(categoryType))
-                .append("')")
+        StringBuilder sql = new StringBuilder(SQL_MV_DTO_QUERY_WITH_COUNT)
+                .append(" AND ")
+                .append(categoryCondition(categoryType))
                 .append(SQL_MV_ORDER_BY);
         sql = RepositoryUtils.addQueryOffset(sql, offset, size);
 
@@ -345,6 +339,15 @@ public class MvPoiRepositoryImpl implements MvPoiRepositoryCustom {
 
 
 
+    /**
+     * 카테고리 조건 — search_filter 에 그 카테고리 키가 있는가.
+     * <p>jsonb 키 존재 연산자 {@code ?} 는 PreparedStatement 에서 바인딩 자리로 해석되므로 같은 뜻의 함수
+     * {@code jsonb_exists} 를 쓴다. 카테고리는 {@code MvPoiCategoryType} 코드만 들어오지만 따옴표는 이스케이프한다.</p>
+     */
+    static String categoryCondition(String category) {
+        return "jsonb_exists(" + SQL_MV_CATEGORY_COL + ", '" + RepositoryUtils.escapeSql(category) + "')";
+    }
+
     private StringBuilder getQueryFindByCategorySubCate(String baseQuery, String category, String subCate, String name) {
         StringBuilder sql = new StringBuilder(baseQuery);
         boolean hasCategory = category != null && !category.isEmpty();
@@ -352,8 +355,8 @@ public class MvPoiRepositoryImpl implements MvPoiRepositoryCustom {
         boolean hasName = name != null && !name.isEmpty();
 
         if (hasCategory) {
+            sql.append("AND ").append(categoryCondition(category)).append(" ");
             category = RepositoryUtils.escapeSql(category);
-            sql.append("AND ("+ SQL_MV_CATEGORY_COL +" ? '").append(category).append("') ");
             if (hasSubCate) {
                 String subItem = "";
                 if (subCate.contains(",")) {
@@ -383,8 +386,7 @@ public class MvPoiRepositoryImpl implements MvPoiRepositoryCustom {
 
     private StringBuilder getQueryFindByLocCategory(StringBuilder sql, String category, String name) {
         if (category != null && !category.isEmpty()) {
-            category = RepositoryUtils.escapeSql(category);
-            sql.append("AND (").append(SQL_MV_CATEGORY_COL).append(" ? '").append(category).append("') ");
+            sql.append("AND ").append(categoryCondition(category)).append(" ");
         }
         if (name != null && !name.isEmpty()) {
             name = RepositoryUtils.escapeSql(name);

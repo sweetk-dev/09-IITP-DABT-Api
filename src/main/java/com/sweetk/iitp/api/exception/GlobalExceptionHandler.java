@@ -15,6 +15,8 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.servlet.NoHandlerFoundException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 @Slf4j
 @RestControllerAdvice
@@ -69,6 +71,24 @@ public class GlobalExceptionHandler {
         return ResponseEntity
                 .status(HttpStatus.METHOD_NOT_ALLOWED)
                 .body(ErrApiResDto.of(ErrorCode.METHOD_NOT_ALLOWED));
+    }
+
+    // 없는 경로(없앤 API 포함)는 404. 이 처리가 없으면 아래 Exception 처리로 넘어가 500 이 된다.
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<ErrApiResDto> handleNoResourceFoundException(NoResourceFoundException e) {
+        log.warn("No resource: {}", e.getResourcePath());
+        return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body(ErrApiResDto.of(ErrorCode.ENTITY_NOT_FOUND));
+    }
+
+    // 경로에 맞는 처리기가 없을 때(설정에 따라 NoResourceFoundException 대신 이 예외가 난다)도 404
+    @ExceptionHandler(NoHandlerFoundException.class)
+    public ResponseEntity<ErrApiResDto> handleNoHandlerFoundException(NoHandlerFoundException e) {
+        log.warn("No handler: {} {}", e.getHttpMethod(), e.getRequestURL());
+        return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body(ErrApiResDto.of(ErrorCode.ENTITY_NOT_FOUND));
     }
 
     @ExceptionHandler(BindException.class)
