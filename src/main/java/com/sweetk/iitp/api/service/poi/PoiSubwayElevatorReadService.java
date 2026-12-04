@@ -132,7 +132,7 @@ public class PoiSubwayElevatorReadService extends PoiService{
         
         // 검색 조건이 없는 경우 빈 결과 반환 (카테고리 검색은 조건이 있어야 함)
         if (!hasSearchConditions(searchReq)) {
-            throw new BusinessException(ErrorCode.INVALID_INPUT_VALUE);
+            throw new BusinessException(ErrorCode.INVALID_INPUT_VALUE, "검색 조건(stationName, sidoCode, nodeTypeCode)이 하나 이상 필요합니다.");
         }
 
         return subwayElevatorRepository.findByCategoryConditions(
@@ -147,7 +147,7 @@ public class PoiSubwayElevatorReadService extends PoiService{
 
         // 검색 조건이 없는 경우 빈 결과 반환 (카테고리 검색은 조건이 있어야 함)
         if (!hasSearchConditions(searchReq)) {
-            throw new BusinessException(ErrorCode.INVALID_INPUT_VALUE);
+            throw new BusinessException(ErrorCode.INVALID_INPUT_VALUE, "검색 조건(stationName, sidoCode, nodeTypeCode)이 하나 이상 필요합니다.");
         }
 
         log.debug("지하철 엘리베이터 카테고리 검색 요청 - 검색조건: {}, 페이지: {}", searchReq, pageReq);

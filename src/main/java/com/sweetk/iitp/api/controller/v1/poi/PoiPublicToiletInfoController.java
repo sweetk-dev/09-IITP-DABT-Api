@@ -56,6 +56,9 @@ public class PoiPublicToiletInfoController {
             } else {
                 return ResponseEntity.notFound().build();
             }
+        } catch (BusinessException e) {
+            // 입력 오류(400)·없는 자료(404) 등은 그대로 내보낸다. 아래 Exception 처리에 걸리면 모두 500 이 된다
+            throw e;
         } catch (Exception e) {
             log.error("[{}] : {}", request.getRequestURI(), e.getMessage());
             throw new BusinessException(ErrorCode.INTERNAL_SERVER_ERROR);
@@ -75,6 +78,9 @@ public class PoiPublicToiletInfoController {
         try {
             List<PoiPublicToilet> result = toiletReadService.getAllPublicToilets();
             return ResponseEntity.ok(ApiResDto.success(result));
+        } catch (BusinessException e) {
+            // 입력 오류(400)·없는 자료(404) 등은 그대로 내보낸다. 아래 Exception 처리에 걸리면 모두 500 이 된다
+            throw e;
         } catch (Exception e) {
             log.error("[{}] : {}", request.getRequestURI(), e.getMessage());
             throw new BusinessException(ErrorCode.INTERNAL_SERVER_ERROR);
@@ -92,6 +98,9 @@ public class PoiPublicToiletInfoController {
         try {
             PageRes<PoiPublicToilet> result = toiletReadService.getAllPublicToilets(page);
             return ResponseEntity.ok(ApiResDto.success(result));
+        } catch (BusinessException e) {
+            // 입력 오류(400)·없는 자료(404) 등은 그대로 내보낸다. 아래 Exception 처리에 걸리면 모두 500 이 된다
+            throw e;
         } catch (Exception e) {
             log.error("[{}] : {}", request.getRequestURI(), e.getMessage());
             throw new BusinessException(ErrorCode.INTERNAL_SERVER_ERROR);
@@ -114,6 +123,9 @@ public class PoiPublicToiletInfoController {
         try {
             List<PoiPublicToilet> result = toiletReadService.getPublicToiletsBySido(sidoCode);
             return ResponseEntity.ok(ApiResDto.success(result));
+        } catch (BusinessException e) {
+            // 입력 오류(400)·없는 자료(404) 등은 그대로 내보낸다. 아래 Exception 처리에 걸리면 모두 500 이 된다
+            throw e;
         } catch (Exception e) {
             log.error("[{}] : {}", request.getRequestURI(), e.getMessage());
             throw new BusinessException(ErrorCode.INTERNAL_SERVER_ERROR);
@@ -133,6 +145,9 @@ public class PoiPublicToiletInfoController {
         try {
             PageRes<PoiPublicToilet> result = toiletReadService.getPublicToiletsBySidoPaging(sidoCode, page);
             return ResponseEntity.ok(ApiResDto.success(result));
+        } catch (BusinessException e) {
+            // 입력 오류(400)·없는 자료(404) 등은 그대로 내보낸다. 아래 Exception 처리에 걸리면 모두 500 이 된다
+            throw e;
         } catch (Exception e) {
             log.error("[{}] : {}", request.getRequestURI(), e.getMessage());
             throw new BusinessException(ErrorCode.INTERNAL_SERVER_ERROR);
@@ -161,6 +176,9 @@ public class PoiPublicToiletInfoController {
             
             log.debug("[{}] : {}", request.getRequestURI(), searchKeys != null ? searchKeys.toString() : "null");
             return ResponseEntity.ok(ApiResDto.success(searchRet));
+        } catch (BusinessException e) {
+            // 입력 오류(400)·없는 자료(404) 등은 그대로 내보낸다. 아래 Exception 처리에 걸리면 모두 500 이 된다
+            throw e;
         } catch (Exception e) {
             log.error("[{}] : {}", request.getRequestURI(), e.getMessage());
             throw new BusinessException(ErrorCode.INTERNAL_SERVER_ERROR);
@@ -187,6 +205,9 @@ public class PoiPublicToiletInfoController {
 
             log.debug("[{}] : {}", request.getRequestURI(), searchKeys != null ? searchKeys.toString() : "null");
             return ResponseEntity.ok(ApiResDto.success(searchRet));
+        } catch (BusinessException e) {
+            // 입력 오류(400)·없는 자료(404) 등은 그대로 내보낸다. 아래 Exception 처리에 걸리면 모두 500 이 된다
+            throw e;
         } catch (Exception e) {
             log.error("[{}] : {}", request.getRequestURI(), e.getMessage());
             throw new BusinessException(ErrorCode.INTERNAL_SERVER_ERROR);

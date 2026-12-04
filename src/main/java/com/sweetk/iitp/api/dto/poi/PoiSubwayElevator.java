@@ -16,7 +16,7 @@ public class PoiSubwayElevator {
     @JsonProperty("subway_id")
     private Integer subwayId;
 
-    @Schema(description = "시도 코드", example = "11")
+    @Schema(description = "시도 코드 (7자리)", example = "9110000")
     @JsonProperty("sido_code")
     private String sidoCode;
 
@@ -40,7 +40,7 @@ public class PoiSubwayElevator {
     @JsonProperty("node_type_name")
     private String nodeTypeName;
 
-    @Schema(description = "시군구 코드", example = "11110")
+    @Schema(description = "시군구 코드 (10자리)", example = "1168000000")
     @JsonProperty("sigungu_code")
     private String sigunguCode;
 

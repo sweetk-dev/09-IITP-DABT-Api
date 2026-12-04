@@ -18,7 +18,7 @@ public class PoiTourBfFacility {
     @JsonProperty("fclt_id")
     private Integer fcltId;
 
-    @Schema(description = "시도 코드", example = "11")
+    @Schema(description = "시도 코드 (7자리)", example = "9410000")
     @JsonProperty("sido_code")
     private String sidoCode;
 
