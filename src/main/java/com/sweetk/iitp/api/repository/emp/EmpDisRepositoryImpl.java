@@ -1,7 +1,6 @@
 package com.sweetk.iitp.api.repository.emp;
 
 import com.sweetk.iitp.api.dto.emp.EmpSearchReqJobPost;
-import com.sweetk.iitp.api.dto.emp.EmpSearchReqJobSeeker;
 import com.sweetk.iitp.api.entity.emp.*;
 import com.sweetk.iitp.api.repository.emp.impl.*;
 import com.sweetk.iitp.api.repository.emp.support.EmpEditionFilter;
@@ -18,7 +17,6 @@ import java.util.List;
 @Repository
 @RequiredArgsConstructor
 public class EmpDisRepositoryImpl implements EmpDisRespository {
-    private final EmpDisJobseekerRepository jobseekerRepository;
     private final EmpDisCenterUsageRepository centerUsageRepository;
     private final EmpDisObligationStatusRepository obligationStatusRepository;
     private final EmpDisConsultingHisRepository consultingHisRepository;
@@ -43,15 +41,7 @@ public class EmpDisRepositoryImpl implements EmpDisRespository {
 
 
 
-    //01. 장애인 구직자 현황 EmpDisJobseekerRepository
-    // 검색 키 없이 전체: 검색 조건 null 로 같은 쿼리를 탄다 (판 조건·정렬·건수 계산을 한 곳에서 관리)
-    public Page<EmpDisJobseekerEntity> findAllJobSeekers(LocalDate baseDt, Pageable pageable) {
-        return jobseekerRepository.findJobSeekersBySearchKey(null, baseDt, pageable);
-    }
-
-    public Page<EmpDisJobseekerEntity> findJobSeekersBySearchKey(EmpSearchReqJobSeeker searchReq, LocalDate baseDt, Pageable pageable) {
-        return jobseekerRepository.findJobSeekersBySearchKey(searchReq, baseDt, pageable);
-    }
+    //01. 장애인 구직자 현황 — 개별 행 조회 없음. 집계용 조회는 EmpDisJobseekerStatRepository
 
     //02. 발달장애인훈련센터 이용자현황 EmpDisCenterUsageRepository
     public List<EmpDisCenterUsageEntity> finAllCenterUsages(LocalDate baseDt) {
