@@ -7,7 +7,9 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
+import java.util.TreeSet;
 
 /**
  * 장애인 구직자 현황 집계표 2종을 만들고 소수 칸을 가린다.
@@ -123,10 +125,17 @@ public final class JobseekerStatCalculator {
 
     /**
      * 계산 결과.
-     * @param mergedGroups  표 B 시군구 칸을 "기타(통합)"으로 합친 묶음 수
-     * @param omittedGroups 표 B 칸을 내보내지 않은 묶음 수
+     * @param mergedGroups          표 B 시군구 칸을 "기타(통합)"으로 합친 묶음 수
+     * @param omittedGroups         표 B 칸을 내보내지 않은 묶음 수
+     * @param unmappedRegionTokens  시도 목록에 없어 "전국·기타"로 넣은 희망지역 첫 낱말.
+     *                              원천 표기가 바뀌면 여기에 나타나므로 운영 로그로 알린다
      */
-    public record Result(List<Cell> tableA, List<Cell> tableB, int mergedGroups, int omittedGroups) {
+    public record Result(List<Cell> tableA, List<Cell> tableB, int mergedGroups, int omittedGroups,
+                         Set<String> unmappedRegionTokens) {
+
+        public Result(List<Cell> tableA, List<Cell> tableB, int mergedGroups, int omittedGroups) {
+            this(tableA, tableB, mergedGroups, omittedGroups, Set.of());
+        }
 
         public long totalPersons() {
             return tableA.stream().mapToLong(Cell::count).sum();
@@ -147,6 +156,12 @@ public final class JobseekerStatCalculator {
             return SIDO_ETC;
         }
         return SIDO_ALIASES.getOrDefault(first, SIDO_ETC);
+    }
+
+    /** 희망지역 첫 낱말이 시도 목록에 있는지 (비어 있으면 '지역 미지정'으로 보고 목록에 있는 것으로 친다) */
+    public static boolean isKnownSido(String region) {
+        String first = token(region, 0);
+        return first == null || SIDO_ALIASES.containsKey(first);
     }
 
     /** 조회 조건의 시도 이름 → 표에 쓰는 약칭 ("경기도" → "경기"). 모르는 이름은 그대로 돌려준다 */
@@ -247,9 +262,13 @@ public final class JobseekerStatCalculator {
         Map<String, Work> aIndex = new HashMap<>();
         Map<String, Work> bIndex = new HashMap<>();
 
+        Set<String> unmapped = new TreeSet<>();
         for (SourceRow r : rows) {
             if (r.count() <= 0) {
                 continue;
+            }
+            if (!isKnownSido(r.region())) {
+                unmapped.add(token(r.region(), 0));
             }
             String sd = sido(r.region());
             String sg = sigungu(r.region());
@@ -319,7 +338,7 @@ public final class JobseekerStatCalculator {
                 .thenComparing(Cell::sigungu)
                 .thenComparing(Cell::disabilityType)
                 .thenComparing(Cell::severity));
-        return new Result(List.copyOf(tableA), List.copyOf(tableB), merged, omitted);
+        return new Result(List.copyOf(tableA), List.copyOf(tableB), merged, omitted, Set.copyOf(unmapped));
     }
 
     private static void primary(Work w) {
