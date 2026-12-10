@@ -6,8 +6,8 @@ buildscript {
 
 plugins {
     id 'java'
-    id 'org.springframework.boot' version '3.2.5'
-    id 'io.spring.dependency-management' version '1.1.4'
+    id 'org.springframework.boot' version '3.5.16'
+    id 'io.spring.dependency-management' version '1.1.7'
     id 'com.github.node-gradle.node' version '7.0.1'
     id 'org.springdoc.openapi-gradle-plugin' version '1.9.0'
 }
@@ -73,10 +73,8 @@ dependencies {
     testAnnotationProcessor 'org.projectlombok:lombok'
 
     // OpenAPI - springdoc-openapi-starter-webmvc-api만 사용 (Swagger UI 없이 /v3/api-docs만 제공)
-    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-api:2.3.0'
-    implementation 'io.swagger.core.v3:swagger-core-jakarta:2.2.20'
-    implementation 'io.swagger.core.v3:swagger-annotations-jakarta:2.2.20'
-    implementation 'io.swagger.core.v3:swagger-models-jakarta:2.2.20'
+    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-api:2.8.9'
+    // swagger-core 는 springdoc 이 맞는 버전을 함께 가져온다(따로 고정하면 낮은 버전으로 묶인다)
     
     // Rate Limiting
     implementation 'com.bucket4j:bucket4j-core:8.7.0'

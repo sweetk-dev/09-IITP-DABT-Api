@@ -1,5 +1,6 @@
 package com.sweetk.iitp.api.dto.poi;
 
+import com.fasterxml.jackson.annotation.JsonAutoDetect;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
@@ -13,6 +14,9 @@ import java.time.LocalDate;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
+// 필드만 내보낸다 — mToiletCount 처럼 둘째 글자가 대문자인 필드는 getter 이름에서 다른 항목명(mtoiletCount)이 하나 더 만들어진다
+@JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY, getterVisibility = JsonAutoDetect.Visibility.NONE,
+        isGetterVisibility = JsonAutoDetect.Visibility.NONE)
 public class PoiPublicToilet {
     @Schema(description = "공중 화장실 고유 식별자", example = "1")
     @JsonProperty("toilet_id")

@@ -5,6 +5,7 @@ import com.sweetk.iitp.api.dto.internal.PoiPageResult;
 import com.sweetk.iitp.api.dto.poi.PoiTourBfFacility;
 import com.sweetk.iitp.api.dto.poi.PoiTourBfFacilityLocation;
 import com.sweetk.iitp.api.util.RepositoryUtils;
+import com.sweetk.iitp.api.util.SqlParams;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import org.slf4j.Logger;
@@ -254,15 +255,16 @@ public class PoiTourBfFacilityRepositoryImpl implements PoiTourBfFacilityReposit
                                                           String parkingYn, String wheelchairRentYn, 
                                                           String tactileMapYn, String audioGuideYn) {
         StringBuilder sql = new StringBuilder(FACILITY_QUERY);
+        SqlParams params = new SqlParams();
         sql = buildCategoryConditionsSql(sql, fcltName, sidoCode, toiletYn, elevatorYn, parkingYn,
-                                       wheelchairRentYn, tactileMapYn, audioGuideYn);
+                                       wheelchairRentYn, tactileMapYn, audioGuideYn, params);
         sql.append(FACILITY_ORDER_BY);
 
         log.debug("[PoiTourBfFacility] 카테고리 조건 검색 쿼리: {}", sql);
 
         List<PoiTourBfFacility> entityList = new ArrayList<>();
         try (Connection conn = dataSource.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql.toString())) {
+             PreparedStatement ps = params.prepare(conn, sql.toString(), 1)) {
 
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
@@ -286,8 +288,9 @@ public class PoiTourBfFacilityRepositoryImpl implements PoiTourBfFacilityReposit
             String parkingYn, String wheelchairRentYn, String tactileMapYn, String audioGuideYn, 
             int offset, int size) {
         StringBuilder sql = new StringBuilder(FACILITY_QUERY_WITH_COUNT);
+        SqlParams params = new SqlParams();
         sql = buildCategoryConditionsSql(sql, fcltName, sidoCode, toiletYn, elevatorYn, parkingYn,
-                                       wheelchairRentYn, tactileMapYn, audioGuideYn);
+                                       wheelchairRentYn, tactileMapYn, audioGuideYn, params);
         sql.append(FACILITY_ORDER_BY);
         sql = RepositoryUtils.addQueryOffset(sql, offset, size);
 
@@ -296,7 +299,7 @@ public class PoiTourBfFacilityRepositoryImpl implements PoiTourBfFacilityReposit
         List<PoiTourBfFacility> entityList = new ArrayList<>();
         long totalCount = 0;
         try (Connection conn = dataSource.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql.toString())) {
+             PreparedStatement ps = params.prepare(conn, sql.toString(), 1)) {
 
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
@@ -332,8 +335,9 @@ public class PoiTourBfFacilityRepositoryImpl implements PoiTourBfFacilityReposit
                                                                       String parkingYn, String wheelchairRentYn,
                                                                       String tactileMapYn, String audioGuideYn) {
         StringBuilder sql = new StringBuilder(FACILITY_LOCATION_QUERY);
+        SqlParams params = new SqlParams();
         sql = buildCategoryConditionsSql(sql, fcltName, null, toiletYn, elevatorYn, parkingYn,
-                wheelchairRentYn, tactileMapYn, audioGuideYn);
+                wheelchairRentYn, tactileMapYn, audioGuideYn, params);
         sql.append(distanceConfig.getDistanceFilterSql(latitude, longitude, radius));
         sql.append(FACILITY_ORDER_BY_DISTANCE);
 
@@ -341,7 +345,7 @@ public class PoiTourBfFacilityRepositoryImpl implements PoiTourBfFacilityReposit
         
         List<PoiTourBfFacilityLocation> entityList = new ArrayList<>();
         try (Connection conn = dataSource.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql.toString())) {
+             PreparedStatement ps = params.prepare(conn, sql.toString(), 3)) {
             
             // 거리 계산을 위한 파라미터 설정 (longitude, latitude)
             ps.setDouble(1, longitude);
@@ -372,8 +376,9 @@ public class PoiTourBfFacilityRepositoryImpl implements PoiTourBfFacilityReposit
                                                                                              String tactileMapYn, String audioGuideYn,
                                                                                              int offset, int size) {
         StringBuilder sql = new StringBuilder(FACILITY_LOCATION_QUERY_WITH_COUNT);
+        SqlParams params = new SqlParams();
         sql = buildCategoryConditionsSql(sql, fcltName, null, toiletYn, elevatorYn, parkingYn,
-                wheelchairRentYn, tactileMapYn, audioGuideYn);
+                wheelchairRentYn, tactileMapYn, audioGuideYn, params);
         sql.append(distanceConfig.getDistanceFilterSql(latitude, longitude, radius));
         sql.append(FACILITY_ORDER_BY_DISTANCE);
         
@@ -385,7 +390,7 @@ public class PoiTourBfFacilityRepositoryImpl implements PoiTourBfFacilityReposit
         List<PoiTourBfFacilityLocation> entityList = new ArrayList<>();
         long totalCount = 0;
         try (Connection conn = dataSource.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql.toString())) {
+             PreparedStatement ps = params.prepare(conn, sql.toString(), 3)) {
             
             // 거리 계산을 위한 파라미터 설정 (longitude, latitude)
             ps.setDouble(1, longitude);
@@ -469,32 +474,40 @@ public class PoiTourBfFacilityRepositoryImpl implements PoiTourBfFacilityReposit
     // Helper method to build category conditions SQL (PreparedStatement용)
     private StringBuilder buildCategoryConditionsSql(StringBuilder sql, String fcltName, String sidoCode,
                                               String toiletYn, String elevatorYn, String parkingYn,
-                                              String wheelchairRentYn, String tactileMapYn, String audioGuideYn) {
+                                              String wheelchairRentYn, String tactileMapYn, String audioGuideYn, SqlParams params) {
 
         // 인덱스 활용을 위한 조건 순서 최적화
         if (fcltName != null && !fcltName.trim().isEmpty()) {
-            sql.append("AND fclt_name LIKE '%").append(RepositoryUtils.escapeSql(fcltName)).append("%' ");
+            sql.append("AND fclt_name LIKE ? ");
+            params.addContains(fcltName);
         }
         if (sidoCode != null && !sidoCode.trim().isEmpty()) {
-            sql.append("AND sido_code = '").append(RepositoryUtils.escapeSql(sidoCode)).append("' ");
+            sql.append("AND sido_code = ? ");
+            params.add(sidoCode);
         }
         if (toiletYn != null && !toiletYn.trim().isEmpty()) {
-            sql.append("AND toilet_yn = '").append(RepositoryUtils.escapeSql(toiletYn)).append("' ");
+            sql.append("AND toilet_yn = ? ");
+            params.add(toiletYn);
         }
         if (elevatorYn != null && !elevatorYn.trim().isEmpty()) {
-            sql.append("AND elevator_yn = '").append(RepositoryUtils.escapeSql(elevatorYn)).append("' ");
+            sql.append("AND elevator_yn = ? ");
+            params.add(elevatorYn);
         }
         if (parkingYn != null && !parkingYn.trim().isEmpty()) {
-            sql.append("AND parking_yn = '").append(RepositoryUtils.escapeSql(parkingYn)).append("' ");
+            sql.append("AND parking_yn = ? ");
+            params.add(parkingYn);
         }
         if (wheelchairRentYn != null && !wheelchairRentYn.trim().isEmpty()) {
-            sql.append("AND wheelchair_rent_yn = '").append(RepositoryUtils.escapeSql(wheelchairRentYn)).append("' ");
+            sql.append("AND wheelchair_rent_yn = ? ");
+            params.add(wheelchairRentYn);
         }
         if (tactileMapYn != null && !tactileMapYn.trim().isEmpty()) {
-            sql.append("AND tactile_map_yn = '").append(RepositoryUtils.escapeSql(tactileMapYn)).append("' ");
+            sql.append("AND tactile_map_yn = ? ");
+            params.add(tactileMapYn);
         }
         if (audioGuideYn != null && !audioGuideYn.trim().isEmpty()) {
-            sql.append("AND audio_guide_yn = '").append(RepositoryUtils.escapeSql(audioGuideYn)).append("' ");
+            sql.append("AND audio_guide_yn = ? ");
+            params.add(audioGuideYn);
         }
 
 
