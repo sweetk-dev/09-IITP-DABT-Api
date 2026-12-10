@@ -1,5 +1,6 @@
 package com.sweetk.iitp.api.service.sys;
 
+import org.springframework.dao.DataAccessException;
 import com.sweetk.iitp.api.dto.sys.SysCommonCodeDto;
 import com.sweetk.iitp.api.dto.sys.converter.SysCommonCodeConverter;
 import com.sweetk.iitp.api.entity.sys.SysCommonCodeEntity;
@@ -31,14 +32,13 @@ public class SysCommonCodeService {
      */
     @Cacheable(value = "commonCodes", key = "#grpId")
     public List<SysCommonCodeDto> getCommonCodesByGrpId(String grpId) {
-        log.debug("공통 코드 조회 요청 - 그룹 ID: {}", grpId);
         
         try {
             List<SysCommonCodeEntity> entities = sysCommonCodeRepository.findByGrpIdAndUseYn(grpId);
             return entities.stream()
                     .map(SysCommonCodeConverter::toDto)
                     .collect(Collectors.toList());
-        } catch (Exception e) {
+        } catch (DataAccessException e) {
             log.error("공통 코드 조회 중 오류 발생 - 그룹 ID: {}, 오류: {}", grpId, e.getMessage(), e);
             throw new BusinessException(ErrorCode.INTERNAL_SERVER_ERROR);
         }
@@ -49,14 +49,13 @@ public class SysCommonCodeService {
      */
     @Cacheable(value = "commonCodes", key = "#grpId + '_' + #codeType")
     public List<SysCommonCodeDto> getCommonCodesByGrpIdAndCodeType(String grpId, String codeType) {
-        log.debug("공통 코드 조회 요청 - 그룹 ID: {}, 코드 타입: {}", grpId, codeType);
         
         try {
             List<SysCommonCodeEntity> entities = sysCommonCodeRepository.findByGrpIdAndCodeTypeAndUseYn(grpId, codeType);
             return entities.stream()
                     .map(SysCommonCodeConverter::toDto)
                     .collect(Collectors.toList());
-        } catch (Exception e) {
+        } catch (DataAccessException e) {
             log.error("공통 코드 조회 중 오류 발생 - 그룹 ID: {}, 코드 타입: {}, 오류: {}", grpId, codeType, e.getMessage(), e);
             throw new BusinessException(ErrorCode.INTERNAL_SERVER_ERROR);
         }
@@ -67,7 +66,6 @@ public class SysCommonCodeService {
      */
     @Cacheable(value = "commonCodeMaps", key = "#grpId")
     public Map<String, String> getCommonCodeMapByGrpId(String grpId) {
-        log.debug("공통 코드 Map 조회 요청 - 그룹 ID: {}", grpId);
         
         List<SysCommonCodeDto> codes = getCommonCodesByGrpId(grpId);
         return codes.stream()
@@ -82,7 +80,6 @@ public class SysCommonCodeService {
      * 특정 코드 ID의 코드명 조회
      */
     public String getCodeName(String grpId, String codeId) {
-        log.debug("코드명 조회 요청 - 그룹 ID: {}, 코드 ID: {}", grpId, codeId);
         
         Map<String, String> codeMap = getCommonCodeMapByGrpId(grpId);
         return codeMap.getOrDefault(codeId, "");
@@ -92,7 +89,6 @@ public class SysCommonCodeService {
      * 코드 ID가 유효한지 검증
      */
     public boolean isValidCode(String grpId, String codeId) {
-        log.debug("코드 유효성 검증 - 그룹 ID: {}, 코드 ID: {}", grpId, codeId);
         
         Map<String, String> codeMap = getCommonCodeMapByGrpId(grpId);
         return codeMap.containsKey(codeId);
@@ -102,14 +98,13 @@ public class SysCommonCodeService {
      * 그룹 ID로 모든 공통 코드 조회 (삭제된 것 포함)
      */
     public List<SysCommonCodeDto> getAllCommonCodesByGrpId(String grpId) {
-        log.debug("전체 공통 코드 조회 요청 - 그룹 ID: {}", grpId);
         
         try {
             List<SysCommonCodeEntity> entities = sysCommonCodeRepository.findByGrpId(grpId);
             return entities.stream()
                     .map(SysCommonCodeConverter::toDto)
                     .collect(Collectors.toList());
-        } catch (Exception e) {
+        } catch (DataAccessException e) {
             log.error("전체 공통 코드 조회 중 오류 발생 - 그룹 ID: {}, 오류: {}", grpId, e.getMessage(), e);
             throw new BusinessException(ErrorCode.INTERNAL_SERVER_ERROR);
         }
@@ -119,7 +114,6 @@ public class SysCommonCodeService {
      * 특정 코드 상세 정보 조회
      */
     public Optional<SysCommonCodeDto> getCommonCodeById(String grpId, String codeId) {
-        log.debug("공통 코드 상세 조회 요청 - 그룹 ID: {}, 코드 ID: {}", grpId, codeId);
         
         try {
             SysCommonCodeIdEntity id = SysCommonCodeIdEntity.builder()
@@ -129,7 +123,7 @@ public class SysCommonCodeService {
             
             return sysCommonCodeRepository.findById(id)
                     .map(SysCommonCodeConverter::toDto);
-        } catch (Exception e) {
+        } catch (DataAccessException e) {
             log.error("공통 코드 상세 조회 중 오류 발생 - 그룹 ID: {}, 코드 ID: {}, 오류: {}", grpId, codeId, e.getMessage(), e);
             throw new BusinessException(ErrorCode.INTERNAL_SERVER_ERROR);
         }

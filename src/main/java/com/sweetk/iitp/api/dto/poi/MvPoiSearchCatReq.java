@@ -34,7 +34,7 @@ public class MvPoiSearchCatReq {
     }
 
     public void setSubCat(String subCategory) {
-        if( subCategory == null && subCategory.trim().isEmpty()) {
+        if (subCategory == null || subCategory.trim().isEmpty()) {
             this.subCate = null;
             return;
         }

@@ -1,6 +1,8 @@
 package com.sweetk.iitp.api.controller.v1.basic;
 
 
+import org.springframework.dao.DataAccessException;
+import com.sweetk.iitp.api.util.StatYearParam;
 import com.sweetk.iitp.api.constant.ApiConstants;
 import com.sweetk.iitp.api.dto.basic.StatDataRes;
 import com.sweetk.iitp.api.dto.basic.StatInfo;
@@ -63,6 +65,7 @@ public class BasicHousingController extends BasicBaseController {
             Integer to,
             HttpServletRequest request) {
 
+            StatYearParam.check(from, to);
             StatDataRes statDataRes = housingReadService.getHousingRegNewLatest(from, to);
             return ResponseEntity.ok(ApiResDto.success(statDataRes));
     }
@@ -114,6 +117,7 @@ public class BasicHousingController extends BasicBaseController {
             Integer to,
             HttpServletRequest request) {
 
+            StatYearParam.check(from, to);
             StatDataRes statDataRes = housingReadService.getHousingRegAgeSevGenLatest(from, to);
             return ResponseEntity.ok(ApiResDto.success(statDataRes));
     }
@@ -163,6 +167,7 @@ public class BasicHousingController extends BasicBaseController {
             Integer to,
             HttpServletRequest request) {
 
+            StatYearParam.check(from, to);
             StatDataRes statDataRes = housingReadService.getHousingRegSidoSevGenLatest(from, to);
             return ResponseEntity.ok(ApiResDto.success(statDataRes));
     }
@@ -212,6 +217,7 @@ public class BasicHousingController extends BasicBaseController {
             Integer to,
             HttpServletRequest request) {
 
+            StatYearParam.check(from, to);
             StatDataRes statDataRes = housingReadService.getHousingRegSggSevGenLatest(from, to);
             return ResponseEntity.ok(ApiResDto.success(statDataRes));
     }
@@ -262,6 +268,7 @@ public class BasicHousingController extends BasicBaseController {
             Integer to,
             HttpServletRequest request) {
 
+            StatYearParam.check(from, to);
             StatDataRes statDataRes = housingReadService.getHousingLifeSuppNeedLvlLatest(from, to);
             return ResponseEntity.ok(ApiResDto.success(statDataRes));
     }
@@ -314,6 +321,7 @@ public class BasicHousingController extends BasicBaseController {
             Integer to,
             HttpServletRequest request) {
 
+            StatYearParam.check(from, to);
             StatDataRes statDataRes = housingReadService.getHousingLifeMaincarerLatest(from, to);
             return ResponseEntity.ok(ApiResDto.success(statDataRes));
     }
@@ -352,7 +360,7 @@ public class BasicHousingController extends BasicBaseController {
             StatInfo statinfo = housingReadService.getHousingLifePrimcarerInfo();
             return ResponseEntity.ok(ApiResDto.success(statinfo));
         }
-        catch (Exception e) {
+        catch (DataAccessException e) {
             log.error("{} Fail,Error: {}", request.getRequestURI(), e.getMessage(), e);
             throw new BusinessException(ErrorCode.INTERNAL_SERVER_ERROR);
         }
@@ -373,6 +381,7 @@ public class BasicHousingController extends BasicBaseController {
             Integer to,
             HttpServletRequest request) {
 
+            StatYearParam.check(from, to);
             StatDataRes statDataRes = housingReadService.getHousingLifePrimcarerLatest(from, to);
             return ResponseEntity.ok(ApiResDto.success(statDataRes));
     }
@@ -425,6 +434,7 @@ public class BasicHousingController extends BasicBaseController {
             Integer to,
             HttpServletRequest request) {
 
+            StatYearParam.check(from, to);
             StatDataRes statDataRes = housingReadService.getHousingLifeSuppFieldLatest(from, to);
             return ResponseEntity.ok(ApiResDto.success(statDataRes));
     }

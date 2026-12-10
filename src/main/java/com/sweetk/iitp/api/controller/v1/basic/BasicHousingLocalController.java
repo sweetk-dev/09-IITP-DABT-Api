@@ -51,7 +51,9 @@ public class BasicHousingLocalController {
     public ResponseEntity<ApiResDto<List<GgDisRegEdition>>> editions(
             @Parameter(description = "시군명 (정확히 일치, 비우면 전체)", example = "안양시")
             @RequestParam(required = false) String sigunName) {
-        return ResponseEntity.ok(ApiResDto.success(service.editions(sigunName)));
+        String sigun = (sigunName == null || sigunName.isBlank()) ? null : sigunName.trim();
+        List<GgDisRegEdition> editions = service.editions(sigun);
+        return ResponseEntity.ok(ApiResDto.success(editions != null ? editions : List.of()));
     }
 
     @GetMapping("/reg/local/summary")

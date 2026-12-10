@@ -50,7 +50,6 @@ public class PoiTourBfFacilityController {
             @PathVariable Integer fcltId,
             HttpServletRequest request) {
         
-        log.debug("[{}] : 무장애 관광지 시설 ID: {}", request.getRequestURI(), fcltId);
         
         return tourBfFacilityReadService.findById(fcltId)
                 .map(facility -> ResponseEntity.ok(ApiResDto.success(facility)))
@@ -67,7 +66,6 @@ public class PoiTourBfFacilityController {
             description = "모든 무장애 관광지 시설을 조회합니다."
     )
     public ResponseEntity<ApiResDto<List<PoiTourBfFacility>>> getAllTourBfFacilities(HttpServletRequest request) {
-        log.debug("[{}] : 전체 무장애 관광지 시설 조회", request.getRequestURI());
 
         List<PoiTourBfFacility> result = tourBfFacilityReadService.getAllTourBfFacilities();
         return ResponseEntity.ok(ApiResDto.success(result));
@@ -81,7 +79,6 @@ public class PoiTourBfFacilityController {
     public ResponseEntity<ApiResDto<PageRes<PoiTourBfFacility>>> getAllTourBfFacilitiesPaging(
             @Valid @ParameterObject PageReq page,
             HttpServletRequest request) {
-        log.debug("[{}] : 전체 무장애 관광지 시설 조회 (페이징)", request.getRequestURI());
 
         PageRes<PoiTourBfFacility> result = tourBfFacilityReadService.getAllTourBfFacilitiesPaging(page);
         return ResponseEntity.ok(ApiResDto.success(result));
@@ -102,7 +99,6 @@ public class PoiTourBfFacilityController {
             @PathVariable String sidoCode,
             HttpServletRequest request) {
         
-        log.debug("[{}] : 시도 코드: {}", request.getRequestURI(), sidoCode);
         
         try {
             List<PoiTourBfFacility> result = tourBfFacilityReadService.getTourBfFacilitiesBySido(sidoCode);
@@ -127,7 +123,6 @@ public class PoiTourBfFacilityController {
             @Valid @ParameterObject PageReq page,
             HttpServletRequest request) {
         
-        log.debug("[{}] : 시도 코드: {}, 페이지: {}", request.getRequestURI(), sidoCode, page);
         
         try {
             PageRes<PoiTourBfFacility> result = tourBfFacilityReadService.getTourBfFacilitiesBySidoPaging(sidoCode, page);
@@ -164,7 +159,6 @@ public class PoiTourBfFacilityController {
 
             List<PoiTourBfFacility> searchRet = tourBfFacilityReadService.getTourBfFacilitiesByCategory(searchKeys);
             
-            log.debug("[{}] : {}", request.getRequestURI(), searchKeys != null ? searchKeys.toString() : "null");
             return ResponseEntity.ok(ApiResDto.success(searchRet));
         } catch (BusinessException e) {
             // 입력 오류(400)·없는 자료(404) 등은 그대로 내보낸다. 아래 Exception 처리에 걸리면 모두 500 이 된다
@@ -193,7 +187,6 @@ public class PoiTourBfFacilityController {
 
             PageRes<PoiTourBfFacility> searchRet = tourBfFacilityReadService.getTourBfFacilitiesByCategoryPaging(searchKeys, page);
             
-            log.debug("[{}] : {}", request.getRequestURI(), searchKeys != null ? searchKeys.toString() : "null");
             return ResponseEntity.ok(ApiResDto.success(searchRet));
         } catch (BusinessException e) {
             // 입력 오류(400)·없는 자료(404) 등은 그대로 내보낸다. 아래 Exception 처리에 걸리면 모두 500 이 된다
@@ -220,7 +213,6 @@ public class PoiTourBfFacilityController {
             @Valid @ParameterObject PoiTourBfFacilitySearchLocReq searchKeys,
             HttpServletRequest request) {
         
-        log.debug("[{}] : {}", request.getRequestURI(), searchKeys.toString());
         
         List<PoiTourBfFacilityLocation> searchRet = tourBfFacilityReadService.getTourBfFacilitiesByLocation(searchKeys);
         
@@ -237,7 +229,6 @@ public class PoiTourBfFacilityController {
             @Valid @ParameterObject PoiTourBfFacilitySearchLocReq searchKeys,
             HttpServletRequest request) {
         
-        log.debug("[{}] : {}", request.getRequestURI(), searchKeys.toString());
         
         PageRes<PoiTourBfFacilityLocation> searchRet = tourBfFacilityReadService.getTourBfFacilitiesByLocationPaging(searchKeys, page);
         

@@ -113,7 +113,6 @@ public class PoiPublicToiletInfoRepositoryImpl implements PoiPublicToiletInfoRep
     public List<PoiPublicToilet> findAllToilets() {
         String sql = TOILET_QUERY + TOILET_ORDER_BY_NAME;
 
-        log.debug("[PoiPublicToilet] 전체 조회 쿼리: {}", sql);
 
         List<PoiPublicToilet> entityList = new ArrayList<>();
         try (Connection conn = dataSource.getConnection();
@@ -123,7 +122,6 @@ public class PoiPublicToiletInfoRepositoryImpl implements PoiPublicToiletInfoRep
                 PoiPublicToilet toilet = setPoiPublicToiletInfo(rs);
                 entityList.add(toilet);
             }
-            log.debug("[PoiPublicToilet] 전체 조회 완료 - 결과 개수: {}", entityList.size());
         } catch (SQLException e) {
             log.error("[PoiPublicToilet] 전체 조회 쿼리 실행 중 오류 발생", e);
             throw new RuntimeException("Database findAll query failed", e);
@@ -138,7 +136,6 @@ public class PoiPublicToiletInfoRepositoryImpl implements PoiPublicToiletInfoRep
         StringBuilder sql = new StringBuilder(TOILET_QUERY_WITH_COUNT).append(TOILET_ORDER_BY_NAME);
         sql = RepositoryUtils.addQueryOffset(sql,offset, size);
 
-        log.debug("[PoiPublicToilet] 전체 조회 쿼리 (페이징): {}", sql);
 
         List<PoiPublicToilet> entityList = new ArrayList<>();
         long totalCount = 0;
@@ -154,7 +151,6 @@ public class PoiPublicToiletInfoRepositoryImpl implements PoiPublicToiletInfoRep
                     totalCount = rs.getLong("total_count");
                 }
             }
-            log.debug("[PoiPublicToilet] 전체 조회 완료 (페이징) - 결과 개수: {}, 총 개수: {}", entityList.size(), totalCount);
         } catch (SQLException e) {
             log.error("[PoiPublicToilet] 전체 조회 쿼리 실행 중 오류 발생 (페이징)", e);
             throw new RuntimeException("Database all query failed", e);
@@ -175,7 +171,6 @@ public class PoiPublicToiletInfoRepositoryImpl implements PoiPublicToiletInfoRep
                 .append("AND sido_code = ? ")
                 .append(TOILET_ORDER_BY_NAME);
 
-        log.debug("[PoiPublicToilet] 시도별 조회 쿼리: {}", sql);
 
         List<PoiPublicToilet> entityList = new ArrayList<>();
         try (Connection conn = dataSource.getConnection();
@@ -189,7 +184,6 @@ public class PoiPublicToiletInfoRepositoryImpl implements PoiPublicToiletInfoRep
                     entityList.add(toilet);
                 }
             }
-            log.debug("[PoiPublicToilet] 시도별 조회 완료 - 결과 개수: {}", entityList.size());
         } catch (SQLException e) {
             log.error("[PoiPublicToilet] 시도별 조회 쿼리 실행 중 오류 발생", e);
             throw new RuntimeException("Database sido query failed", e);
@@ -206,7 +200,6 @@ public class PoiPublicToiletInfoRepositoryImpl implements PoiPublicToiletInfoRep
                 .append(TOILET_ORDER_BY_NAME);
         sql = RepositoryUtils.addQueryOffset(sql, offset, size);
 
-        log.debug("[PoiPublicToilet] 시도별 조회 쿼리: {}", sql);
 
         List<PoiPublicToilet> entityList = new ArrayList<>();
         long totalCount = 0;
@@ -225,7 +218,6 @@ public class PoiPublicToiletInfoRepositoryImpl implements PoiPublicToiletInfoRep
                     }
                 }
             }
-            log.debug("[PoiPublicToilet] 시도별 조회 완료 - 결과 개수: {}, 총 개수: {}", entityList.size(), totalCount);
         } catch (SQLException e) {
             log.error("[PoiPublicToilet] 시도별 조회 쿼리 실행 중 오류 발생", e);
             throw new RuntimeException("Database sido query failed", e);
@@ -248,18 +240,16 @@ public class PoiPublicToiletInfoRepositoryImpl implements PoiPublicToiletInfoRep
         sql = buildCategoryConditionsSql(sql, toiletName, sidoCode, toiletType, open24hYn, params);
         sql.append(TOILET_ORDER_BY_NAME);
 
-        log.debug("[PoiPublicToilet] 카테고리 검색 쿼리 (비페이징): {}", sql);
 
         List<PoiPublicToilet> entityList = new ArrayList<>();
         try (Connection conn = dataSource.getConnection();
-             PreparedStatement ps = params.prepare(conn, sql.toString(), 1);
+             PreparedStatement ps = params.bind(conn.prepareStatement(sql.toString()), 1);
              ResultSet rs = ps.executeQuery()) {
 
             while (rs.next()) {
                 PoiPublicToilet toilet = setPoiPublicToiletInfo(rs);
                 entityList.add(toilet);
             }
-            log.debug("[PoiPublicToilet] 카테고리 검색 완료 (비페이징) - 결과 개수: {}", entityList.size());
         } catch (SQLException e) {
             log.error("[PoiPublicToilet] 카테고리 검색 쿼리 실행 중 오류 발생 (비페이징)", e);
             throw new RuntimeException("Database category search query failed", e);
@@ -280,13 +270,12 @@ public class PoiPublicToiletInfoRepositoryImpl implements PoiPublicToiletInfoRep
         sql.append(TOILET_ORDER_BY_NAME);
         sql = RepositoryUtils.addQueryOffset(sql, offset, size);
 
-        log.debug("[PoiPublicToilet] 카테고리 검색 쿼리 (페이징 + 카운트): {}", sql);
 
         List<PoiPublicToilet> entityList = new ArrayList<>();
         long totalCount = 0;
 
         try (Connection conn = dataSource.getConnection();
-             PreparedStatement ps = params.prepare(conn, sql.toString(), 1);
+             PreparedStatement ps = params.bind(conn.prepareStatement(sql.toString()), 1);
              ResultSet rs = ps.executeQuery()) {
 
             while (rs.next()) {
@@ -297,7 +286,6 @@ public class PoiPublicToiletInfoRepositoryImpl implements PoiPublicToiletInfoRep
                     totalCount = rs.getLong("total_count");
                 }
             }
-            log.debug("[PoiPublicToilet] 카테고리 검색 완료 (페이징 + 카운트) - 결과 개수: {}, 총 개수: {}", entityList.size(), totalCount);
         } catch (SQLException e) {
             log.error("[PoiPublicToilet] 카테고리 검색 쿼리 실행 중 오류 발생 (페이징 + 카운트)", e);
             throw new RuntimeException("Database category search query failed", e);
@@ -321,11 +309,10 @@ public class PoiPublicToiletInfoRepositoryImpl implements PoiPublicToiletInfoRep
         sql.append(distanceConfig.getDistanceFilterSql(latitude, longitude, radius));
         sql.append(TOILET_ORDER_BY_DISTANCE);
 
-        log.debug("[PoiPublicToilet] 거리 정보 포함 위치 기반 검색 쿼리 (조건 포함): {}", sql);
 
         List<PoiPublicToiletLocation> entityList = new ArrayList<>();
         try (Connection conn = dataSource.getConnection();
-             PreparedStatement ps = params.prepare(conn, sql.toString(), 3)) {
+             PreparedStatement ps = params.bind(conn.prepareStatement(sql.toString()), 3)) {
 
             // 거리 계산을 위한 파라미터 설정 (longitude, latitude)
             ps.setDouble(1, longitude);
@@ -337,7 +324,6 @@ public class PoiPublicToiletInfoRepositoryImpl implements PoiPublicToiletInfoRep
                     entityList.add(toilet);
                 }
             }
-            log.debug("[PoiPublicToilet] 거리 정보 포함 위치 기반 검색 완료 (조건 포함) - 결과 개수: {}", entityList.size());
         } catch (SQLException e) {
             log.error("[PoiPublicToilet] 거리 정보 포함 위치 기반 검색 쿼리 실행 중 오류 발생 (조건 포함)", e);
             throw new RuntimeException("Database location with distance and conditions query failed", e);
@@ -358,12 +344,11 @@ public class PoiPublicToiletInfoRepositoryImpl implements PoiPublicToiletInfoRep
         sql.append(TOILET_ORDER_BY_DISTANCE);
         sql = RepositoryUtils.addQueryOffset(sql, offset, size);
 
-        log.debug("[PoiPublicToilet] 거리 정보 포함 위치 기반 검색 쿼리 (페이징): {}", sql);
 
         List<PoiPublicToiletLocation> entityList = new ArrayList<>();
         long totalCount = 0;
         try (Connection conn = dataSource.getConnection();
-             PreparedStatement ps = params.prepare(conn, sql.toString(), 3)) {
+             PreparedStatement ps = params.bind(conn.prepareStatement(sql.toString()), 3)) {
 
             // 거리 계산을 위한 파라미터 설정 (longitude, latitude)
             ps.setDouble(1, longitude);
@@ -379,7 +364,6 @@ public class PoiPublicToiletInfoRepositoryImpl implements PoiPublicToiletInfoRep
                     }
                 }
             }
-            log.debug("[PoiPublicToilet] 거리 정보 포함 위치 기반 검색 완료 (페이징) - 결과 개수: {}, 총 개수: {}", entityList.size(), totalCount);
         } catch (SQLException e) {
             log.error("[PoiPublicToilet] 거리 정보 포함 위치 기반 검색 쿼리 실행 중 오류 발생 (페이징)", e);
             throw new RuntimeException("Database location with distance and paging query failed", e);

@@ -1,5 +1,6 @@
 package com.sweetk.iitp.api.util;
 
+import org.jasypt.exceptions.EncryptionOperationNotPossibleException;
 import org.jasypt.encryption.pbe.PooledPBEStringEncryptor;
 import org.jasypt.encryption.pbe.config.SimpleStringPBEConfig;
 
@@ -23,7 +24,7 @@ public class JasyptEncryptor {
             // 평문과 암호화 키는 화면에 다시 찍지 않는다(터미널 기록·로그에 남는다). 결과만 낸다.
             System.out.println("algorithm = PBEWITHHMACSHA512ANDAES_256");
             System.out.println("Encrypted text: " + encryptedText);
-        } catch (Exception e) {
+        } catch (EncryptionOperationNotPossibleException | IllegalArgumentException e) {
             System.err.println("Encryption failed: " + e.getClass().getSimpleName());
             System.exit(1);
         }

@@ -1,6 +1,7 @@
 package com.sweetk.iitp.api.controller.v1.basic;
 
 
+import com.sweetk.iitp.api.util.StatYearParam;
 import com.sweetk.iitp.api.constant.ApiConstants;
 import com.sweetk.iitp.api.dto.basic.StatDataRes;
 import com.sweetk.iitp.api.dto.basic.StatInfo;
@@ -59,6 +60,7 @@ public class BasicSocialController extends BasicBaseController {
             Integer to,
             HttpServletRequest request) {
 
+            StatYearParam.check(from, to);
             StatDataRes statDataRes = socialReadService.getSocialParticFreqLatest(from, to);
             return ResponseEntity.ok(ApiResDto.success(statDataRes));
     }
@@ -110,6 +112,7 @@ public class BasicSocialController extends BasicBaseController {
             Integer to,
             HttpServletRequest request) {
 
+            StatYearParam.check(from, to);
             StatDataRes statDataRes = socialReadService.getSocialContactCntfreqLatest(from, to);
             return ResponseEntity.ok(ApiResDto.success(statDataRes));
     }
