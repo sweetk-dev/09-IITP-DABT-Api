@@ -82,7 +82,6 @@ public class PoiSubwayElevatorRepositoryImpl implements PoiSubwayElevatorReposit
     public Optional<PoiSubwayElevator> findByIdToDto(Integer subwayId) {
         String sql = ELEVATOR_QUERY + "AND subway_id = ? ";
 
-        log.debug("[PoiSubwayElevator] ID별 조회 쿼리: {}", sql);
 
         try (Connection conn = dataSource.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -110,7 +109,6 @@ public class PoiSubwayElevatorRepositoryImpl implements PoiSubwayElevatorReposit
     public List<PoiSubwayElevator> findAllToDto() {
         String sql = ELEVATOR_QUERY + ELEVATOR_ORDER_BY;
 
-        log.debug("[PoiSubwayElevator] 전체 조회 쿼리: {}", sql);
 
         List<PoiSubwayElevator> entityList = new ArrayList<>();
         try (Connection conn = dataSource.getConnection();
@@ -122,7 +120,6 @@ public class PoiSubwayElevatorRepositoryImpl implements PoiSubwayElevatorReposit
                     entityList.add(elevator);
                 }
             }
-            log.debug("[PoiSubwayElevator] 전체 조회 완료 - 결과 개수: {}", entityList.size());
         } catch (SQLException e) {
             log.error("[PoiSubwayElevator] 전체 조회 쿼리 실행 중 오류 발생", e);
             throw new RuntimeException("Database query failed", e);
@@ -137,7 +134,6 @@ public class PoiSubwayElevatorRepositoryImpl implements PoiSubwayElevatorReposit
         StringBuilder sql = new StringBuilder(ELEVATOR_QUERY_WITH_COUNT).append(ELEVATOR_ORDER_BY);
         sql = RepositoryUtils.addQueryOffset(sql, offset, size);
 
-        log.debug("[PoiSubwayElevator] 전체 조회 쿼리 (페이징): {}", sql);
 
         List<PoiSubwayElevator> entityList = new ArrayList<>();
         long totalCount = 0;
@@ -153,7 +149,6 @@ public class PoiSubwayElevatorRepositoryImpl implements PoiSubwayElevatorReposit
                     }
                 }
             }
-            log.debug("[PoiSubwayElevator] 전체 조회 완료 (페이징) - 결과 개수: {}, 총 개수: {}", entityList.size(), totalCount);
         } catch (SQLException e) {
             log.error("[PoiSubwayElevator] 전체 조회 쿼리 실행 중 오류 발생 (페이징)", e);
             throw new RuntimeException("Database query failed", e);
@@ -173,7 +168,6 @@ public class PoiSubwayElevatorRepositoryImpl implements PoiSubwayElevatorReposit
         StringBuilder sql = new StringBuilder(ELEVATOR_QUERY);
         sql.append("AND sido_code = ? ");
         sql.append(ELEVATOR_ORDER_BY);
-        log.debug("[PoiSubwayElevator] 시도별 조회 쿼리: {}", sql);
 
         List<PoiSubwayElevator> entityList = new ArrayList<>();
         try (Connection conn = dataSource.getConnection();
@@ -185,7 +179,6 @@ public class PoiSubwayElevatorRepositoryImpl implements PoiSubwayElevatorReposit
                     entityList.add(elevator);
                 }
             }
-            log.debug("[PoiSubwayElevator] 시도별 조회 완료 - 결과 개수: {}", entityList.size());
         } catch (SQLException e) {
             log.error("[PoiSubwayElevator] 시도별 조회 쿼리 실행 중 오류 발생", e);
             throw new RuntimeException("Database query failed", e);
@@ -202,7 +195,6 @@ public class PoiSubwayElevatorRepositoryImpl implements PoiSubwayElevatorReposit
         sql.append(ELEVATOR_ORDER_BY);
         sql = RepositoryUtils.addQueryOffset(sql, offset, size);
 
-        log.debug("[PoiSubwayElevator] 시도 검색 쿼리: {}", sql);
 
         List<PoiSubwayElevator> entityList = new ArrayList<>();
         long totalCount = 0;
@@ -220,7 +212,6 @@ public class PoiSubwayElevatorRepositoryImpl implements PoiSubwayElevatorReposit
                         totalCount = rs.getLong("total_count");
                     }
                 }
-                log.debug("[PoiSubwayElevator] 시도 검색 완료 - 결과 개수: {}, 총 개수: {}", entityList.size(), totalCount);
             }
         } catch (SQLException e) {
             log.error("[PoiSubwayElevator] 시도 검색 쿼리 실행 중 오류 발생", e);
@@ -245,7 +236,6 @@ public class PoiSubwayElevatorRepositoryImpl implements PoiSubwayElevatorReposit
         sql.append("AND sigungu_code = ? ");
         sql.append(ELEVATOR_ORDER_BY);
 
-        log.debug("[PoiSubwayElevator] 시군구별 조회 쿼리: {}", sql);
 
         List<PoiSubwayElevator> entityList = new ArrayList<>();
         try (Connection conn = dataSource.getConnection();
@@ -260,7 +250,6 @@ public class PoiSubwayElevatorRepositoryImpl implements PoiSubwayElevatorReposit
                     entityList.add(elevator);
                 }
             }
-            log.debug("[PoiSubwayElevator] 시군구별 조회 완료 - 결과 개수: {}", entityList.size());
         } catch (SQLException e) {
             log.error("[PoiSubwayElevator] 시군구별 조회 쿼리 실행 중 오류 발생", e);
             throw new RuntimeException("Database query failed", e);
@@ -279,7 +268,6 @@ public class PoiSubwayElevatorRepositoryImpl implements PoiSubwayElevatorReposit
         sql.append(ELEVATOR_ORDER_BY);
         sql = RepositoryUtils.addQueryOffset(sql, offset, size);
 
-        log.debug("[PoiSubwayElevator] 시군구별 조회 쿼리 (페이징): {}", sql);
 
         List<PoiSubwayElevator> entityList = new ArrayList<>();
         long totalCount = 0;
@@ -299,7 +287,6 @@ public class PoiSubwayElevatorRepositoryImpl implements PoiSubwayElevatorReposit
                     }
                 }
             }
-            log.debug("[PoiSubwayElevator] 시군구별 조회 완료 (페이징) - 결과 개수: {}, 총 개수: {}", entityList.size(), totalCount);
         } catch (SQLException e) {
             log.error("[PoiSubwayElevator] 시군구별 조회 쿼리 실행 중 오류 발생 (페이징)", e);
             throw new RuntimeException("Database query failed", e);
@@ -323,11 +310,10 @@ public class PoiSubwayElevatorRepositoryImpl implements PoiSubwayElevatorReposit
         sql = buildCategoryConditionsSql(sql, stationName, sidoCode, nodeTypeCode, params);
         sql.append(ELEVATOR_ORDER_BY);
 
-        log.debug("[PoiSubwayElevator] 카테고리 조건 검색 쿼리: {}", sql);
 
         List<PoiSubwayElevator> entityList = new ArrayList<>();
         try (Connection conn = dataSource.getConnection();
-             PreparedStatement ps = params.prepare(conn, sql.toString(), 1)) {
+             PreparedStatement ps = params.bind(conn.prepareStatement(sql.toString()), 1)) {
 
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
@@ -335,7 +321,6 @@ public class PoiSubwayElevatorRepositoryImpl implements PoiSubwayElevatorReposit
                     entityList.add(elevator);
                 }
             }
-            log.debug("[PoiSubwayElevator] 카테고리 조건 검색 완료 - 결과 개수: {}", entityList.size());
         } catch (SQLException e) {
             log.error("[PoiSubwayElevator] 카테고리 조건 검색 쿼리 실행 중 오류 발생", e);
             throw new RuntimeException("Database query failed", e);
@@ -353,12 +338,11 @@ public class PoiSubwayElevatorRepositoryImpl implements PoiSubwayElevatorReposit
         sql.append(ELEVATOR_ORDER_BY);
         sql = RepositoryUtils.addQueryOffset(sql, offset, size);
 
-        log.debug("[PoiSubwayElevator] 카테고리 조건 검색 쿼리 (페이징): {}", sql);
 
         List<PoiSubwayElevator> entityList = new ArrayList<>();
         long totalCount = 0;
         try (Connection conn = dataSource.getConnection();
-             PreparedStatement ps = params.prepare(conn, sql.toString(), 1)) {
+             PreparedStatement ps = params.bind(conn.prepareStatement(sql.toString()), 1)) {
 
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
@@ -370,7 +354,6 @@ public class PoiSubwayElevatorRepositoryImpl implements PoiSubwayElevatorReposit
                     }
                 }
             }
-            log.debug("[PoiSubwayElevator] 카테고리 조건 검색 완료 (페이징) - 결과 개수: {}, 총 개수: {}", entityList.size(), totalCount);
         } catch (SQLException e) {
             log.error("[PoiSubwayElevator] 카테고리 조건 검색 쿼리 실행 중 오류 발생 (페이징)", e);
             throw new RuntimeException("Database query failed", e);
@@ -396,11 +379,10 @@ public class PoiSubwayElevatorRepositoryImpl implements PoiSubwayElevatorReposit
         sql.append(distanceConfig.getDistanceFilterSql(latitude, longitude, radius));
         sql.append(ELEVATOR_ORDER_BY_DISTANCE);
 
-        log.debug("[PoiSubwayElevator] 거리 정보 포함 위치 기반 검색 쿼리: {}", sql);
         
         List<PoiSubwayElevatorLocation> entityList = new ArrayList<>();
         try (Connection conn = dataSource.getConnection();
-             PreparedStatement ps = params.prepare(conn, sql.toString(), 3)) {
+             PreparedStatement ps = params.bind(conn.prepareStatement(sql.toString()), 3)) {
             
             // 거리 계산을 위한 파라미터 설정 (longitude, latitude)
             ps.setDouble(1, longitude);
@@ -412,7 +394,6 @@ public class PoiSubwayElevatorRepositoryImpl implements PoiSubwayElevatorReposit
                     entityList.add(elevator);
                 }
             }
-            log.debug("[PoiSubwayElevator] 거리 정보 포함 위치 기반 검색 완료 - 결과 개수: {}", entityList.size());
         } catch (SQLException e) {
             log.error("[PoiSubwayElevator] 거리 정보 포함 위치 기반 검색 쿼리 실행 중 오류 발생", e);
             throw new RuntimeException("Database location with distance query failed", e);
@@ -434,12 +415,11 @@ public class PoiSubwayElevatorRepositoryImpl implements PoiSubwayElevatorReposit
         sql.append(ELEVATOR_ORDER_BY_DISTANCE);
         sql = RepositoryUtils.addQueryOffset(sql, offset, size);
 
-        log.debug("[PoiSubwayElevator] 거리 정보 포함 위치 기반 검색 쿼리 (페이징): {}", sql);
 
         List<PoiSubwayElevatorLocation> entityList = new ArrayList<>();
         long totalCount = 0;
         try (Connection conn = dataSource.getConnection();
-             PreparedStatement ps = params.prepare(conn, sql.toString(), 3)) {
+             PreparedStatement ps = params.bind(conn.prepareStatement(sql.toString()), 3)) {
             
             // 거리 계산을 위한 파라미터 설정 (longitude, latitude)
             ps.setDouble(1, longitude);
@@ -455,7 +435,6 @@ public class PoiSubwayElevatorRepositoryImpl implements PoiSubwayElevatorReposit
                     }
                 }
             }
-            log.debug("[PoiSubwayElevator] 거리 정보 포함 위치 기반 검색 완료 (페이징) - 결과 개수: {}, 총 개수: {}", entityList.size(), totalCount);
         } catch (SQLException e) {
             log.error("[PoiSubwayElevator] 거리 정보 포함 위치 기반 검색 쿼리 실행 중 오류 발생 (페이징)", e);
             throw new RuntimeException("Database location with distance and paging query failed", e);

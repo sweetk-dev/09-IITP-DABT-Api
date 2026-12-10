@@ -37,7 +37,6 @@ public class ApiKeyAuthenticationFilter extends OncePerRequestFilter {
         String fullPath = queryString != null ? path + "?" + queryString : path;
 
         log.info("Request path: {}, Query: {}", path, queryString);
-        log.debug("Full request URL: {}", fullPath);
 
         // permitAll() 경로는 인증 로직을 건너뜀
         if (path.equals("/v3/api-docs") ||
@@ -95,7 +94,6 @@ public class ApiKeyAuthenticationFilter extends OncePerRequestFilter {
             );
             SecurityContextHolder.getContext().setAuthentication(authentication);
 
-            log.debug("API Key authentication successful for user: {}", apiUser.getLoginId());
 
         } catch (ApiException e) {
             throw e;

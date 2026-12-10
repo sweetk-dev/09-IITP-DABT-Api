@@ -36,7 +36,6 @@ public class PoiPublicToiletInfoReadService extends PoiService {
      ** 공중 화장실 ID로 조회
      *******************************/
     public Optional<PoiPublicToilet> findById(Integer toiletId){
-        log.debug("공중 화장실 조회 요청 - ID: {}", toiletId);
         return toiletRepository.findByIdToDto(toiletId);
     }
 
@@ -47,7 +46,6 @@ public class PoiPublicToiletInfoReadService extends PoiService {
      *******************************/
     //전체 공중 화장실 조회 (전체 결과)
     public List<PoiPublicToilet> getAllPublicToilets() {
-        log.debug("전체 공중 화장실 조회 (전체 결과)");
 
         // 전체 조회 전용 함수 사용 (성능 최적화)
         return toiletRepository.findAllToilets();
@@ -55,7 +53,6 @@ public class PoiPublicToiletInfoReadService extends PoiService {
 
     //전체 공중 화장실 조회 (페이징)
     public PageRes<PoiPublicToilet> getAllPublicToilets(PageReq pageReq) {
-        log.debug("전체 공중 화장실 조회 (페이징)");
 
         DbOffSet dbOffSet = setDbOffset(pageReq);
         PoiPageResult<PoiPublicToilet> pageResult =
@@ -75,7 +72,6 @@ public class PoiPublicToiletInfoReadService extends PoiService {
             throw new BusinessException(ErrorCode.INVALID_INPUT_VALUE,"sidoCode(%s) not valid".formatted(sidoCode) );
         }
 
-        log.debug("시도별 공중 화장실 조회 요청 - 시도 코드: {}", sidoCode);
 
         // 시도별 조회 전용 함수 사용 (성능 최적화)
         return toiletRepository.findBySidoCodeToDto(sidoCode);
@@ -102,7 +98,6 @@ public class PoiPublicToiletInfoReadService extends PoiService {
      *******************************/
     //카테고리 기반 공중 화장실 검색 (전체 결과)
     public List<PoiPublicToilet> getPublicToiletsByCategory(PoiPublicToiletSearchCatReq searchReq) {
-        log.debug("공중 화장실 카테고리 검색 요청 - 검색조건: {}", searchReq);
 
         if(!hasSearchConditions(searchReq)) {
             throw new BusinessException(ErrorCode.INVALID_INPUT_VALUE, "검색 조건(toiletName, sidoCode, toiletType, open24hYn)이 하나 이상 필요합니다.");
@@ -119,7 +114,6 @@ public class PoiPublicToiletInfoReadService extends PoiService {
 
     //카테고리 기반 공중 화장실 검색 (페이징)
     public PageRes<PoiPublicToilet> getPublicToiletsByCategoryPaging(PoiPublicToiletSearchCatReq searchReq, PageReq pageReq) {
-        log.debug("공중 화장실 카테고리 검색 요청 - 검색조건: {}, 페이지: {}", searchReq, pageReq);
 
         if(!hasSearchConditions(searchReq)) {
             throw new BusinessException(ErrorCode.INVALID_INPUT_VALUE, "검색 조건(toiletName, sidoCode, toiletType, open24hYn)이 하나 이상 필요합니다.");
@@ -147,8 +141,6 @@ public class PoiPublicToiletInfoReadService extends PoiService {
 
     //위치 기반 공중 화장실 검색 (전체 결과)
     public List<PoiPublicToiletLocation> getPublicToiletsByLocation(PoiPublicToiletSearchLocReq searchReq) {
-        log.debug("공중 화장실 위치 기반 검색 요청 - 위도: {}, 경도: {}, 반경: {}m",
-                searchReq.getLatitude(), searchReq.getLongitude(), searchReq.getRadius());
 
         // 단일 함수로 통합 - 조건이 있든 없든 동일한 함수 사용
         return toiletRepository.findByLocationWithConditions(
@@ -164,8 +156,6 @@ public class PoiPublicToiletInfoReadService extends PoiService {
 
     //위치 기반 공중 화장실 검색 (페이징)
     public PageRes<PoiPublicToiletLocation> getPublicToiletsByLocationPaging(PoiPublicToiletSearchLocReq searchReq, PageReq pageReq) {
-        log.debug("공중 화장실 위치 기반 검색 요청 - 위도: {}, 경도: {}, 반경: {}m, 페이지: {}",
-                searchReq.getLatitude(), searchReq.getLongitude(), searchReq.getRadius(), pageReq);
 
         DbOffSet dbOffSet = setDbOffset(pageReq);
 

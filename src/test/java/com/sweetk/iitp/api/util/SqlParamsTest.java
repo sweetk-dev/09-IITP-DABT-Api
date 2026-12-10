@@ -26,7 +26,7 @@ class SqlParamsTest {
         String sql = "SELECT 1 WHERE a = ? AND b LIKE ? AND c = ?";
         when(conn.prepareStatement(sql)).thenReturn(ps);
 
-        new SqlParams().add("11").addContains("역'; --").add(3).prepare(conn, sql, 3);
+        new SqlParams().add("11").addContains("역'; --").add(3).bind(conn.prepareStatement(sql), 3);
 
         InOrder order = inOrder(ps);
         order.verify(ps).setObject(3, "11");
@@ -41,7 +41,7 @@ class SqlParamsTest {
         when(conn.prepareStatement("SELECT 1 WHERE a = ?")).thenReturn(ps);
         doThrow(new SQLException("bind")).when(ps).setObject(anyInt(), any());
 
-        assertThatThrownBy(() -> new SqlParams().add("x").prepare(conn, "SELECT 1 WHERE a = ?", 1))
+        assertThatThrownBy(() -> new SqlParams().add("x").bind(conn.prepareStatement("SELECT 1 WHERE a = ?"), 1))
                 .isInstanceOf(SQLException.class);
         verify(ps).close();
     }

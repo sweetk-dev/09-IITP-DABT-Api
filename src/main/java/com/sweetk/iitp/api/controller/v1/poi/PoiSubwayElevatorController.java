@@ -113,7 +113,6 @@ public class PoiSubwayElevatorController {
             @PathVariable String sidoCode,
             HttpServletRequest request) {
         
-        log.debug("[{}] : 시도 코드: {}", request.getRequestURI(), sidoCode);
         
         try {
             List<PoiSubwayElevator> result = subwayElevatorReadService.getSubwayElevatorsBySido(sidoCode);
@@ -138,7 +137,6 @@ public class PoiSubwayElevatorController {
             @Valid @ParameterObject PageReq page,
             HttpServletRequest request) {
         
-        log.debug("[{}] : 시도 코드: {}, 페이지: {}", request.getRequestURI(), sidoCode, page);
         
         try {
             PageRes<PoiSubwayElevator> result = subwayElevatorReadService.getSubwayElevatorsBySidoPaging(sidoCode, page);
@@ -169,7 +167,6 @@ public class PoiSubwayElevatorController {
             @PathVariable String sigunguCode,
             HttpServletRequest request) {
         
-        log.debug("[{}] : 시도 코드: {}, 시군구 코드: {}", request.getRequestURI(), sidoCode, sigunguCode);
         
         try {
             List<PoiSubwayElevator> result = subwayElevatorReadService.getSubwayElevatorsBySigungu(sidoCode, sigunguCode);
@@ -196,7 +193,6 @@ public class PoiSubwayElevatorController {
             @Valid @ParameterObject PageReq page,
             HttpServletRequest request) {
         
-        log.debug("[{}] : 시도 코드: {}, 시군구 코드: {}, 페이지: {}", request.getRequestURI(), sidoCode, sigunguCode, page);
         
         try {
             PageRes<PoiSubwayElevator> result = subwayElevatorReadService.getSubwayElevatorsBySigunguPaging(sidoCode, sigunguCode, page);
@@ -232,7 +228,6 @@ public class PoiSubwayElevatorController {
 
             List<PoiSubwayElevator> searchRet = subwayElevatorReadService.getSubwayElevatorsByCategory(searchKeys);
             
-            log.debug("[{}] : {}", request.getRequestURI(), searchKeys != null ? searchKeys.toString() : "null");
             return ResponseEntity.ok(ApiResDto.success(searchRet));
         } catch (BusinessException e) {
             // 입력 오류(400)·없는 자료(404) 등은 그대로 내보낸다. 아래 Exception 처리에 걸리면 모두 500 이 된다
@@ -262,7 +257,6 @@ public class PoiSubwayElevatorController {
 
             PageRes<PoiSubwayElevator> searchRet = subwayElevatorReadService.getSubwayElevatorsByCategoryPaging(searchKeys, page);
             
-            log.debug("[{}] : {}", request.getRequestURI(), searchKeys != null ? searchKeys.toString() : "null");
             return ResponseEntity.ok(ApiResDto.success(searchRet));
         } catch (BusinessException e) {
             // 입력 오류(400)·없는 자료(404) 등은 그대로 내보낸다. 아래 Exception 처리에 걸리면 모두 500 이 된다
@@ -286,7 +280,6 @@ public class PoiSubwayElevatorController {
             @Valid @ParameterObject PoiSubwayElevatorSearchLocReq searchKeys,
             HttpServletRequest request) {
         
-        log.debug("[{}] : {}", request.getRequestURI(), searchKeys.toString());
         
         List<PoiSubwayElevatorLocation> searchRet = subwayElevatorReadService.getSubwayElevatorByLocation(searchKeys);
         
@@ -303,7 +296,6 @@ public class PoiSubwayElevatorController {
             @Valid @ParameterObject PoiSubwayElevatorSearchLocReq searchKeys,
             HttpServletRequest request) {
         
-        log.debug("[{}] : {}", request.getRequestURI(), searchKeys.toString());
         
         PageRes<PoiSubwayElevatorLocation> searchRet = subwayElevatorReadService.getSubwayElevatorsByLocationPaging(searchKeys, page);
         

@@ -84,7 +84,6 @@ public class MvPoiRepositoryImpl implements MvPoiRepositoryCustom {
     public Optional<MvPoi> findByIdWithPublished(Long poiId) {
         StringBuilder sql = new StringBuilder(SQL_MV_DTO_QUERY).append(" AND poi_id = ? ");
 
-        log.debug("[MvPoi] ID별 조회 쿼리: {}", sql);
 
         try (Connection conn = dataSource.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql.toString())) {
@@ -107,7 +106,6 @@ public class MvPoiRepositoryImpl implements MvPoiRepositoryCustom {
 
     public List<MvPoi> findAllPublished() {
         StringBuilder sql = new StringBuilder(SQL_MV_DTO_QUERY).append(SQL_MV_ORDER_BY);
-        log.debug("[MvPoi] 전체 조회 쿼리: {}", sql);
 
         List<MvPoi> entityList = new ArrayList<>();
         try (Connection conn = dataSource.getConnection();
@@ -128,7 +126,6 @@ public class MvPoiRepositoryImpl implements MvPoiRepositoryCustom {
     public PoiPageResult findAllWithPagingCount(int offset, int size) {
         StringBuilder sql = new StringBuilder(SQL_MV_DTO_QUERY_WITH_COUNT).append(SQL_MV_ORDER_BY);
         sql = RepositoryUtils.addQueryOffset(sql, offset, size);
-        log.debug("[MvPoi] 전체 조회 쿼리(with count): {}", sql);
 
         long totalCount = 0L;
         List<MvPoi> entityList = new ArrayList<>();
@@ -159,11 +156,10 @@ public class MvPoiRepositoryImpl implements MvPoiRepositoryCustom {
                 .append(categoryCondition(categoryType, params))
                 .append(SQL_MV_ORDER_BY);
 
-        log.debug("[MvPoi] 카테고리별 조회 쿼리: {}", sql);
 
         List<MvPoi> entityList = new ArrayList<>();
         try (Connection conn = dataSource.getConnection();
-             PreparedStatement ps = params.prepare(conn, sql.toString(), 1)) {
+             PreparedStatement ps = params.bind(conn.prepareStatement(sql.toString()), 1)) {
 
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
@@ -188,12 +184,11 @@ public class MvPoiRepositoryImpl implements MvPoiRepositoryCustom {
                 .append(SQL_MV_ORDER_BY);
         sql = RepositoryUtils.addQueryOffset(sql, offset, size);
 
-        log.debug("[MvPoi] 카테고리별(with count) 조회 쿼리: {}", sql);
 
         List<MvPoi> entityList = new ArrayList<>();
         long totalCount = 0L;
         try (Connection conn = dataSource.getConnection();
-             PreparedStatement ps = params.prepare(conn, sql.toString(), 1)) {
+             PreparedStatement ps = params.bind(conn.prepareStatement(sql.toString()), 1)) {
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     if (totalCount == 0) {
@@ -218,11 +213,10 @@ public class MvPoiRepositoryImpl implements MvPoiRepositoryCustom {
         SqlParams params = new SqlParams();
         StringBuilder sql = getQueryFindByCategorySubCate(SQL_MV_DTO_QUERY_WITH_COUNT, category, subCate, name, params);
 
-        log.debug("[MvPoi] 카테고리 검색 실행 쿼리: {}", sql);
 
         List<MvPoi> entityList = new ArrayList<>();
         try (Connection conn = dataSource.getConnection();
-             PreparedStatement ps = params.prepare(conn, sql.toString(), 1)) {
+             PreparedStatement ps = params.bind(conn.prepareStatement(sql.toString()), 1)) {
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     MvPoi poi = setMvPoi(rs);
@@ -244,12 +238,11 @@ public class MvPoiRepositoryImpl implements MvPoiRepositoryCustom {
         StringBuilder sql = getQueryFindByCategorySubCate(SQL_MV_DTO_QUERY_WITH_COUNT, category, subCate, name, params);
         sql = RepositoryUtils.addQueryOffset(sql, offset, size);
 
-        log.debug("[MvPoi] 카테고리 검색(with count) 실행 쿼리: {}", sql);
 
         List<MvPoi> entityList = new ArrayList<>();
         long totalCount = 0L;
         try (Connection conn = dataSource.getConnection();
-             PreparedStatement ps = params.prepare(conn, sql.toString(), 1)) {
+             PreparedStatement ps = params.bind(conn.prepareStatement(sql.toString()), 1)) {
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     if (totalCount == 0) {
@@ -280,12 +273,11 @@ public class MvPoiRepositoryImpl implements MvPoiRepositoryCustom {
         sql.append(distanceConfig.getDistanceFilterSql(latitude, longitude, radius));
         sql.append(SQL_ORDER_BY_DISTANCE);
 
-        log.debug("[MvPoi] 거리 정보 포함 위치 기반 검색 실행 쿼리: {}", sql);
         
         List<MvPoiLocation> entityList = new ArrayList<>();
 
         try (Connection conn = dataSource.getConnection();
-             PreparedStatement ps = params.prepare(conn, sql.toString(), 3)) {
+             PreparedStatement ps = params.bind(conn.prepareStatement(sql.toString()), 3)) {
             
             // 거리 계산을 위한 파라미터 설정 (longitude, latitude)
             ps.setDouble(1, longitude);
@@ -315,13 +307,12 @@ public class MvPoiRepositoryImpl implements MvPoiRepositoryCustom {
         sql.append(SQL_ORDER_BY_DISTANCE);
         sql = RepositoryUtils.addQueryOffset(sql, offset, size);
 
-        log.debug("[MvPoi] 거리 정보 포함 위치 기반 검색(with count) 실행 쿼리: {}", sql);
 
         List<MvPoiLocation> entityList = new ArrayList<>();
         long totalCount = 0;
 
         try (Connection conn = dataSource.getConnection();
-             PreparedStatement ps = params.prepare(conn, sql.toString(), 3)) {
+             PreparedStatement ps = params.bind(conn.prepareStatement(sql.toString()), 3)) {
             
             // 거리 계산을 위한 파라미터 설정 (longitude, latitude)
             ps.setDouble(1, longitude);

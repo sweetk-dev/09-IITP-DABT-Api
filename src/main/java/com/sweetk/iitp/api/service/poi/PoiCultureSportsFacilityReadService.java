@@ -71,7 +71,6 @@ public class PoiCultureSportsFacilityReadService extends PoiService {
     }
 
     public List<PoiCultureSportsFacilityLocation> searchByLocation(PoiCultureSportsFacilitySearchLocReq req) {
-        log.debug("문화·체육 시설 위치 검색 - 위도: {}, 경도: {}, 반경: {}m", req.getLatitude(), req.getLongitude(), req.getRadius());
         return repository.findByLocation(req.getLatitude(), req.getLongitude(), req.getRadius(),
                 code(req.getFacilityType()), req.getName(), null, null).getContent();
     }

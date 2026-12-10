@@ -1,5 +1,6 @@
 package com.sweetk.iitp.api.controller.v1.emp;
 
+import org.springframework.dao.DataAccessException;
 import com.sweetk.iitp.api.dto.common.ApiResDto;
 import com.sweetk.iitp.api.dto.common.PageReq;
 import com.sweetk.iitp.api.dto.common.PageRes;
@@ -114,7 +115,7 @@ public class EmpDisController {
         try {
             return ResponseEntity.ok(ApiResDto.success(
                     jobseekerStatService.getAgeTable(edition, sido, disabilityType, severity)));
-        } catch (Exception e) {
+        } catch (DataAccessException e) {
             log.error("[{}] : {}", request.getRequestURI(), e.getMessage());
             throw new BusinessException(ErrorCode.INTERNAL_SERVER_ERROR);
         }
@@ -142,7 +143,7 @@ public class EmpDisController {
         try {
             return ResponseEntity.ok(ApiResDto.success(
                     jobseekerStatService.getRegionTable(edition, sido, disabilityType, severity)));
-        } catch (Exception e) {
+        } catch (DataAccessException e) {
             log.error("[{}] : {}", request.getRequestURI(), e.getMessage());
             throw new BusinessException(ErrorCode.INTERNAL_SERVER_ERROR);
         }
@@ -178,9 +179,8 @@ public class EmpDisController {
                 searchRet = readService.getJobPostBySearchKeys(searchKeys, page, edition);
             }
 
-            log.debug("[{}] : {}", request.getRequestURI(), searchKeys.toString());
             return ResponseEntity.ok(ApiResDto.success(searchRet));
-        } catch (Exception e) {
+        } catch (DataAccessException e) {
             log.error("[{}] : {}", request.getRequestURI(), e.getMessage());
             throw new BusinessException(ErrorCode.INTERNAL_SERVER_ERROR);
         }
@@ -206,7 +206,7 @@ public class EmpDisController {
         try {
             List<EmpDisCenterUsageDto> dtoList = readService.getCenterUsage(edition);
             return ResponseEntity.ok(ApiResDto.success(dtoList));
-        } catch (Exception e) {
+        } catch (DataAccessException e) {
             log.error("[{}] : {}", request.getRequestURI(), e.getMessage());
             throw new BusinessException(ErrorCode.INTERNAL_SERVER_ERROR);
         }
@@ -231,7 +231,7 @@ public class EmpDisController {
         try {
             List<EmpDisObligationStatusDto> dtoList = readService.getObligationStatuses(edition);
             return ResponseEntity.ok(ApiResDto.success(dtoList));
-        } catch (Exception e) {
+        } catch (DataAccessException e) {
             log.error("[{}] : {}", request.getRequestURI(), e.getMessage());
             throw new BusinessException(ErrorCode.INTERNAL_SERVER_ERROR);
         }
@@ -251,7 +251,7 @@ public class EmpDisController {
         try {
             List<EmpDisObligationByTypeDto> dtoList = readService.getObligationByType();
             return ResponseEntity.ok(ApiResDto.success(dtoList));
-        } catch (Exception e) {
+        } catch (DataAccessException e) {
             log.error("[{}] : {}", request.getRequestURI(), e.getMessage());
             throw new BusinessException(ErrorCode.INTERNAL_SERVER_ERROR);
         }
@@ -270,7 +270,7 @@ public class EmpDisController {
         try {
             List<EmpDisObligationByIndustDto> dtoList = readService.getObligationByIndustry();
             return ResponseEntity.ok(ApiResDto.success(dtoList));
-        } catch (Exception e) {
+        } catch (DataAccessException e) {
             log.error("[{}] : {}", request.getRequestURI(), e.getMessage());
             throw new BusinessException(ErrorCode.INTERNAL_SERVER_ERROR);
         }
@@ -289,7 +289,7 @@ public class EmpDisController {
         try {
             List<EmpDisObligationFulfillmentDto> dtoList = readService.getObligationFulfillment();
             return ResponseEntity.ok(ApiResDto.success(dtoList));
-        } catch (Exception e) {
+        } catch (DataAccessException e) {
             log.error("[{}] : {}", request.getRequestURI(), e.getMessage());
             throw new BusinessException(ErrorCode.INTERNAL_SERVER_ERROR);
         }
@@ -314,7 +314,7 @@ public class EmpDisController {
         try {
             List<EmpDisConsultingHisDto> dtoList = readService.getConsultingHis(edition);
             return ResponseEntity.ok(ApiResDto.success(dtoList));
-        } catch (Exception e) {
+        } catch (DataAccessException e) {
             log.error("[{}] : {}", request.getRequestURI(), e.getMessage());
             throw new BusinessException(ErrorCode.INTERNAL_SERVER_ERROR);
         }
@@ -333,7 +333,7 @@ public class EmpDisController {
         try {
             List<EmpDisRegionalStatusDto> dtoList = readService.getEmpStatusByRegion();
             return ResponseEntity.ok(ApiResDto.success(dtoList));
-        } catch (Exception e) {
+        } catch (DataAccessException e) {
             log.error("[{}] : {}", request.getRequestURI(), e.getMessage());
             throw new BusinessException(ErrorCode.INTERNAL_SERVER_ERROR);
         }
@@ -358,7 +358,7 @@ public class EmpDisController {
         try {
             List<EmpDisEmpIncentiveDto> dtoList = readService.getEmpIncentive(edition);
             return ResponseEntity.ok(ApiResDto.success(dtoList));
-        } catch (Exception e) {
+        } catch (DataAccessException e) {
             log.error("[{}] : {}", request.getRequestURI(), e.getMessage());
             throw new BusinessException(ErrorCode.INTERNAL_SERVER_ERROR);
         }
@@ -378,7 +378,7 @@ public class EmpDisController {
         try {
             List<EmpDisBurdenWorkplaceDto> dtoList = readService.getBurdenRedctWorkplace();
             return ResponseEntity.ok(ApiResDto.success(dtoList));
-        } catch (Exception e) {
+        } catch (DataAccessException e) {
             log.error("[{}] : {}", request.getRequestURI(), e.getMessage());
             throw new BusinessException(ErrorCode.INTERNAL_SERVER_ERROR);
         }
@@ -403,7 +403,7 @@ public class EmpDisController {
         try {
             List<EmpDisStdWorkplaceDto> dtoList = readService.getStandardWorkplace(edition);
             return ResponseEntity.ok(ApiResDto.success(dtoList));
-        } catch (Exception e) {
+        } catch (DataAccessException e) {
             log.error("[{}] : {}", request.getRequestURI(), e.getMessage());
             throw new BusinessException(ErrorCode.INTERNAL_SERVER_ERROR);
         }
@@ -429,7 +429,7 @@ public class EmpDisController {
         try {
             List<EmpDisStaffTrainCrsDto> dtoList = readService.getStaffTrainCrs(edition);
             return ResponseEntity.ok(ApiResDto.success(dtoList));
-        } catch (Exception e) {
+        } catch (DataAccessException e) {
             log.error("[{}] : {}", request.getRequestURI(), e.getMessage());
             throw new BusinessException(ErrorCode.INTERNAL_SERVER_ERROR);
         }
@@ -448,7 +448,7 @@ public class EmpDisController {
         try {
             List<EmpDisStartupLectureDto> dtoList = readService.getStartupLecture();
             return ResponseEntity.ok(ApiResDto.success(dtoList));
-        } catch (Exception e) {
+        } catch (DataAccessException e) {
             log.error("[{}] : {}", request.getRequestURI(), e.getMessage());
             throw new BusinessException(ErrorCode.INTERNAL_SERVER_ERROR);
         }
@@ -473,7 +473,7 @@ public class EmpDisController {
         try {
             List<EmpDisDevSupportOrgDto> dtoList = readService.getDevDisSupportOrg(edition);
             return ResponseEntity.ok(ApiResDto.success(dtoList));
-        } catch (Exception e) {
+        } catch (DataAccessException e) {
             log.error("[{}] : {}", request.getRequestURI(), e.getMessage());
             throw new BusinessException(ErrorCode.INTERNAL_SERVER_ERROR);
         }

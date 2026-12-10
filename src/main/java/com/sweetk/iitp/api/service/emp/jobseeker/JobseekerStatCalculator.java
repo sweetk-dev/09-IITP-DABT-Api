@@ -194,7 +194,7 @@ public final class JobseekerStatCalculator {
 
     /** 나이 → 연령대 시작 나이 (10세 단위) */
     public static int ageGroup(int age) {
-        return Math.max(0, age) / 10 * 10;
+        return Math.floorDiv(Math.max(0, age), 10) * 10;
     }
 
     private static String token(String s, int idx) {

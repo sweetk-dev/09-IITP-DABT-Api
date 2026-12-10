@@ -1,6 +1,6 @@
 # 09-IITP-DABT-Api
 
-![version](https://img.shields.io/badge/version-v2.0.4-blue)
+![version](https://img.shields.io/badge/version-v2.0.5-blue)
 
 9.모델 연동 API 모듈
 

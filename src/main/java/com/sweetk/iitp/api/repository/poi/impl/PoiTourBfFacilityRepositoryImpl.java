@@ -87,7 +87,6 @@ public class PoiTourBfFacilityRepositoryImpl implements PoiTourBfFacilityReposit
     public Optional<PoiTourBfFacility> findByIdToDto(Integer fcltId) {
         String sql = FACILITY_QUERY + "AND fclt_id = ? ";
 
-        log.debug("[PoiTourBfFacility] ID별 조회 쿼리: {}", sql);
 
         try (Connection conn = dataSource.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -118,7 +117,6 @@ public class PoiTourBfFacilityRepositoryImpl implements PoiTourBfFacilityReposit
     public List<PoiTourBfFacility> findAllToDto() {
         String sql = FACILITY_QUERY + FACILITY_ORDER_BY;
 
-        log.debug("[PoiTourBfFacility] 전체 조회 쿼리: {}", sql);
 
         List<PoiTourBfFacility> entityList = new ArrayList<>();
         try (Connection conn = dataSource.getConnection();
@@ -130,7 +128,6 @@ public class PoiTourBfFacilityRepositoryImpl implements PoiTourBfFacilityReposit
                     entityList.add(facility);
                 }
             }
-            log.debug("[PoiTourBfFacility] 전체 조회 완료 - 결과 개수: {}", entityList.size());
         } catch (SQLException e) {
             log.error("[PoiTourBfFacility] 전체 조회 쿼리 실행 중 오류 발생", e);
             throw new RuntimeException("Database query failed", e);
@@ -145,7 +142,6 @@ public class PoiTourBfFacilityRepositoryImpl implements PoiTourBfFacilityReposit
         StringBuilder sql = new StringBuilder(FACILITY_QUERY_WITH_COUNT).append(FACILITY_ORDER_BY);
         sql = RepositoryUtils.addQueryOffset(sql, offset, size);
 
-        log.debug("[PoiTourBfFacility] 전체 조회 쿼리 (페이징): {}", sql);
 
         List<PoiTourBfFacility> entityList = new ArrayList<>();
         long totalCount = 0;
@@ -162,7 +158,6 @@ public class PoiTourBfFacilityRepositoryImpl implements PoiTourBfFacilityReposit
                     }
                 }
             }
-            log.debug("[PoiTourBfFacility] 전체 조회 완료 (페이징) - 결과 개수: {}, 총 개수: {}", entityList.size(), totalCount);
         } catch (SQLException e) {
             log.error("[PoiTourBfFacility] 전체 조회 쿼리 실행 중 오류 발생 (페이징)", e);
             throw new RuntimeException("Database query failed", e);
@@ -183,7 +178,6 @@ public class PoiTourBfFacilityRepositoryImpl implements PoiTourBfFacilityReposit
         sql.append("AND sido_code = ? ");
         sql.append(FACILITY_ORDER_BY);
 
-        log.debug("[PoiTourBfFacility] 시도별 조회 쿼리: {}", sql);
 
         List<PoiTourBfFacility> entityList = new ArrayList<>();
         try (Connection conn = dataSource.getConnection();
@@ -197,7 +191,6 @@ public class PoiTourBfFacilityRepositoryImpl implements PoiTourBfFacilityReposit
                     entityList.add(facility);
                 }
             }
-            log.debug("[PoiTourBfFacility] 시도별 조회 완료 - 결과 개수: {}", entityList.size());
         } catch (SQLException e) {
             log.error("[PoiTourBfFacility] 시도별 조회 쿼리 실행 중 오류 발생", e);
             throw new RuntimeException("Database query failed", e);
@@ -214,7 +207,6 @@ public class PoiTourBfFacilityRepositoryImpl implements PoiTourBfFacilityReposit
         sql.append("AND sido_code = ? ");
         sql.append(FACILITY_ORDER_BY);
         sql = RepositoryUtils.addQueryOffset(sql, offset, size);
-        log.debug("[PoiTourBfFacility] 시도별 조회 쿼리 (페이징): {}", sql);
 
         List<PoiTourBfFacility> entityList = new ArrayList<>();
         long totalCount = 0;
@@ -233,7 +225,6 @@ public class PoiTourBfFacilityRepositoryImpl implements PoiTourBfFacilityReposit
                     }
                 }
             }
-            log.debug("[PoiTourBfFacility] 시도별 조회 완료 (페이징) - 결과 개수: {}, 총 개수: {}", entityList.size(), totalCount);
         } catch (SQLException e) {
             log.error("[PoiTourBfFacility] 시도별 조회 쿼리 실행 중 오류 발생 (페이징)", e);
             throw new RuntimeException("Database query failed", e);
@@ -260,11 +251,10 @@ public class PoiTourBfFacilityRepositoryImpl implements PoiTourBfFacilityReposit
                                        wheelchairRentYn, tactileMapYn, audioGuideYn, params);
         sql.append(FACILITY_ORDER_BY);
 
-        log.debug("[PoiTourBfFacility] 카테고리 조건 검색 쿼리: {}", sql);
 
         List<PoiTourBfFacility> entityList = new ArrayList<>();
         try (Connection conn = dataSource.getConnection();
-             PreparedStatement ps = params.prepare(conn, sql.toString(), 1)) {
+             PreparedStatement ps = params.bind(conn.prepareStatement(sql.toString()), 1)) {
 
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
@@ -272,7 +262,6 @@ public class PoiTourBfFacilityRepositoryImpl implements PoiTourBfFacilityReposit
                     entityList.add(facility);
                 }
             }
-            log.debug("[PoiTourBfFacility] 카테고리 조건 검색 완료 - 결과 개수: {}", entityList.size());
         } catch (SQLException e) {
             log.error("[PoiTourBfFacility] 카테고리 조건 검색 쿼리 실행 중 오류 발생", e);
             throw new RuntimeException("Database query failed", e);
@@ -294,12 +283,11 @@ public class PoiTourBfFacilityRepositoryImpl implements PoiTourBfFacilityReposit
         sql.append(FACILITY_ORDER_BY);
         sql = RepositoryUtils.addQueryOffset(sql, offset, size);
 
-        log.debug("[PoiTourBfFacility] 카테고리 조건 검색 쿼리 (페이징): {}", sql);
 
         List<PoiTourBfFacility> entityList = new ArrayList<>();
         long totalCount = 0;
         try (Connection conn = dataSource.getConnection();
-             PreparedStatement ps = params.prepare(conn, sql.toString(), 1)) {
+             PreparedStatement ps = params.bind(conn.prepareStatement(sql.toString()), 1)) {
 
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
@@ -311,7 +299,6 @@ public class PoiTourBfFacilityRepositoryImpl implements PoiTourBfFacilityReposit
                     }
                 }
             }
-            log.debug("[PoiTourBfFacility] 카테고리 조건 검색 완료 (페이징) - 결과 개수: {}, 총 개수: {}", entityList.size(), totalCount);
         } catch (SQLException e) {
             log.error("[PoiTourBfFacility] 카테고리 조건 검색 쿼리 실행 중 오류 발생 (페이징)", e);
             throw new RuntimeException("Database query failed", e);
@@ -341,11 +328,10 @@ public class PoiTourBfFacilityRepositoryImpl implements PoiTourBfFacilityReposit
         sql.append(distanceConfig.getDistanceFilterSql(latitude, longitude, radius));
         sql.append(FACILITY_ORDER_BY_DISTANCE);
 
-        log.debug("[PoiTourBfFacility] 거리 정보 포함 위치 기반 검색 쿼리: {}", sql);
         
         List<PoiTourBfFacilityLocation> entityList = new ArrayList<>();
         try (Connection conn = dataSource.getConnection();
-             PreparedStatement ps = params.prepare(conn, sql.toString(), 3)) {
+             PreparedStatement ps = params.bind(conn.prepareStatement(sql.toString()), 3)) {
             
             // 거리 계산을 위한 파라미터 설정 (longitude, latitude)
             ps.setDouble(1, longitude);
@@ -357,7 +343,6 @@ public class PoiTourBfFacilityRepositoryImpl implements PoiTourBfFacilityReposit
                     entityList.add(facility);
                 }
             }
-            log.debug("[PoiTourBfFacility] 거리 정보 포함 위치 기반 검색 완료 - 결과 개수: {}", entityList.size());
         } catch (SQLException e) {
             log.error("[PoiTourBfFacility] 거리 정보 포함 위치 기반 검색 쿼리 실행 중 오류 발생", e);
             throw new RuntimeException("Database location with distance query failed", e);
@@ -385,12 +370,11 @@ public class PoiTourBfFacilityRepositoryImpl implements PoiTourBfFacilityReposit
         // 페이징 추가
         sql = RepositoryUtils.addQueryOffset(sql, offset, size);
 
-        log.debug("[PoiTourBfFacility] 거리 정보 포함 위치 기반 검색 쿼리 (페이징): {}", sql);
 
         List<PoiTourBfFacilityLocation> entityList = new ArrayList<>();
         long totalCount = 0;
         try (Connection conn = dataSource.getConnection();
-             PreparedStatement ps = params.prepare(conn, sql.toString(), 3)) {
+             PreparedStatement ps = params.bind(conn.prepareStatement(sql.toString()), 3)) {
             
             // 거리 계산을 위한 파라미터 설정 (longitude, latitude)
             ps.setDouble(1, longitude);
@@ -406,7 +390,6 @@ public class PoiTourBfFacilityRepositoryImpl implements PoiTourBfFacilityReposit
                     }
                 }
             }
-            log.debug("[PoiTourBfFacility] 거리 정보 포함 위치 기반 검색 완료 (페이징) - 결과 개수: {}, 총 개수: {}", entityList.size(), totalCount);
         } catch (SQLException e) {
             log.error("[PoiTourBfFacility] 거리 정보 포함 위치 기반 검색 쿼리 실행 중 오류 발생 (페이징)", e);
             throw new RuntimeException("Database location with distance and paging query failed", e);

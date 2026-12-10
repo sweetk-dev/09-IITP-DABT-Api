@@ -162,7 +162,6 @@ public class BasicService {
         if (from == null || from == 0 ) {
             if( to == null || to == 0 ) {
                 Integer deffrom = endDate - ApiConstants.Param.DEFAULT_STAT_REG_YEAR_PERIOD;
-                log.debug("[{}] :: from is null, DEF_SET_from = {}", reqFnc, deffrom);
                 return deffrom;
             }
 
@@ -246,7 +245,6 @@ public class BasicService {
         
         int limit = apiProperties.getStatsData() != null ? apiProperties.getStatsData().getLimitCount() : 0;
         if (limit > 0 && dataList.size() > limit) {
-            log.debug("데이터 리스트 크기({})가 limit({})를 초과하여 limit 크기로 제한합니다.", dataList.size(), limit);
             return dataList.stream().limit(limit).collect(Collectors.toList());
         }
         

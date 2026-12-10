@@ -174,7 +174,6 @@ public class PoiPublicToiletInfoController {
             }
             List<PoiPublicToilet> searchRet = toiletReadService.getPublicToiletsByCategory(searchKeys);
             
-            log.debug("[{}] : {}", request.getRequestURI(), searchKeys != null ? searchKeys.toString() : "null");
             return ResponseEntity.ok(ApiResDto.success(searchRet));
         } catch (BusinessException e) {
             // 입력 오류(400)·없는 자료(404) 등은 그대로 내보낸다. 아래 Exception 처리에 걸리면 모두 500 이 된다
@@ -203,7 +202,6 @@ public class PoiPublicToiletInfoController {
 
             PageRes<PoiPublicToilet> searchRet = toiletReadService.getPublicToiletsByCategoryPaging(searchKeys, page);
 
-            log.debug("[{}] : {}", request.getRequestURI(), searchKeys != null ? searchKeys.toString() : "null");
             return ResponseEntity.ok(ApiResDto.success(searchRet));
         } catch (BusinessException e) {
             // 입력 오류(400)·없는 자료(404) 등은 그대로 내보낸다. 아래 Exception 처리에 걸리면 모두 500 이 된다
@@ -228,7 +226,6 @@ public class PoiPublicToiletInfoController {
             @Valid @ParameterObject PoiPublicToiletSearchLocReq searchKeys,
             HttpServletRequest request) {
         
-        log.debug("[{}] : {}", request.getRequestURI(), searchKeys.toString());
         
         List<PoiPublicToiletLocation> searchRet = toiletReadService.getPublicToiletsByLocation(searchKeys);
         
@@ -245,7 +242,6 @@ public class PoiPublicToiletInfoController {
             @Valid @ParameterObject PoiPublicToiletSearchLocReq searchKeys,
             HttpServletRequest request) {
 
-        log.debug("[{}] : {}", request.getRequestURI(), searchKeys.toString());
 
         PageRes<PoiPublicToiletLocation> searchRet = toiletReadService.getPublicToiletsByLocationPaging(searchKeys, page);
 

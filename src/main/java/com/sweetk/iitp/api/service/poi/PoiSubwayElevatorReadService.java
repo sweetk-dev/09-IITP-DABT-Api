@@ -34,7 +34,6 @@ public class PoiSubwayElevatorReadService extends PoiService{
      ** 지하철 엘리베이터 ID로 조회
      *******************************/
     public Optional<PoiSubwayElevator> findById(Integer subwayId) {
-        log.debug("지하철 엘리베이터 조회 요청 - ID: {}", subwayId);
         return subwayElevatorRepository.findByIdToDto(subwayId);
     }
 
@@ -46,14 +45,12 @@ public class PoiSubwayElevatorReadService extends PoiService{
 
      // 전체 지하철 엘리베이터 조회 (전체 결과)
     public List<PoiSubwayElevator> getAllSubwayElevators() {
-        log.debug("전체 지하철 엘리베이터 조회 (전체 결과)");
 
         return subwayElevatorRepository.findAllToDto();
     }
 
      // 전체 지하철 엘리베이터 조회 (페이징)
     public PageRes<PoiSubwayElevator> getAllSubwayElevators(PageReq pageReq) {
-        log.debug("전체 지하철 엘리베이터 조회 (페이징)");
 
         DbOffSet dbOffSet = setDbOffset(pageReq);
 
@@ -75,7 +72,6 @@ public class PoiSubwayElevatorReadService extends PoiService{
             throw new BusinessException(ErrorCode.INVALID_INPUT_VALUE,"sidoCode(%s) not valid".formatted(sidoCode) );
         }
 
-        log.debug("시도별 지하철 엘리베이터 조회 요청 - 시도 코드: {}", sidoCode);
         
         return subwayElevatorRepository.findBySidoCode(sidoCode);
     }
@@ -86,7 +82,6 @@ public class PoiSubwayElevatorReadService extends PoiService{
             throw new BusinessException(ErrorCode.INVALID_INPUT_VALUE,"sidoCode(%s) not valid".formatted(sidoCode) );
         }
 
-        log.debug("시도별 지하철 엘리베이터 조회 요청 - 시도 코드: {}, 페이지: {}", sidoCode, pageReq);
 
         DbOffSet dbOffSet = setDbOffset(pageReq);
         
@@ -103,14 +98,12 @@ public class PoiSubwayElevatorReadService extends PoiService{
      *******************************/
      // 시군구별 지하철 엘리베이터 조회 (전체 결과)
     public List<PoiSubwayElevator> getSubwayElevatorsBySigungu(String sidoCode, String sigunguCode) {
-        log.debug("시군구별 지하철 엘리베이터 조회 요청 - 시도 코드: {}, 시군구 코드: {}", sidoCode, sigunguCode);
         
         return subwayElevatorRepository.findBySigungu(sidoCode, sigunguCode);
     }
 
      // 시군구별 지하철 엘리베이터 조회 (페이징)
     public PageRes<PoiSubwayElevator> getSubwayElevatorsBySigunguPaging(String sidoCode, String sigunguCode, PageReq pageReq) {
-        log.debug("시군구별 지하철 엘리베이터 조회 요청 - 시도 코드: {}, 시군구 코드: {}, 페이지: {}", sidoCode, sigunguCode, pageReq);
 
         DbOffSet dbOffSet = setDbOffset(pageReq);
         
@@ -128,7 +121,6 @@ public class PoiSubwayElevatorReadService extends PoiService{
      *******************************/
      // 카테고리 기반 지하철 엘리베이터 검색 (전체 결과)
     public List<PoiSubwayElevator> getSubwayElevatorsByCategory(PoiSubwayElevatorSearchCatReq searchReq) {
-        log.debug("지하철 엘리베이터 카테고리 검색 요청 - 검색조건: {}", searchReq);
         
         // 검색 조건이 없는 경우 빈 결과 반환 (카테고리 검색은 조건이 있어야 함)
         if (!hasSearchConditions(searchReq)) {
@@ -150,7 +142,6 @@ public class PoiSubwayElevatorReadService extends PoiService{
             throw new BusinessException(ErrorCode.INVALID_INPUT_VALUE, "검색 조건(stationName, sidoCode, nodeTypeCode)이 하나 이상 필요합니다.");
         }
 
-        log.debug("지하철 엘리베이터 카테고리 검색 요청 - 검색조건: {}, 페이지: {}", searchReq, pageReq);
         // 검색 조건이 있는 경우 조건 검색
         DbOffSet dbOffSet = setDbOffset(pageReq);
 
@@ -174,8 +165,6 @@ public class PoiSubwayElevatorReadService extends PoiService{
      *******************************/
      // 위치 기반 지하철 엘리베이터 검색 (전체 결과)
     public List<PoiSubwayElevatorLocation> getSubwayElevatorByLocation(PoiSubwayElevatorSearchLocReq searchReq) {
-        log.debug("지하철 엘리베이터 위치 기반 검색 요청 - 위도: {}, 경도: {}, 반경: {}m", 
-                searchReq.getLatitude(), searchReq.getLongitude(), searchReq.getRadius());
         
         return subwayElevatorRepository.findByLocationWithConditions(
                 searchReq.getLatitude(),
@@ -188,8 +177,6 @@ public class PoiSubwayElevatorReadService extends PoiService{
 
      // 위치 기반 지하철 엘리베이터 검색 (페이징)
     public PageRes<PoiSubwayElevatorLocation> getSubwayElevatorsByLocationPaging(PoiSubwayElevatorSearchLocReq searchReq, PageReq pageReq) {
-        log.debug("지하철 엘리베이터 위치 기반 검색 요청 - 위도: {}, 경도: {}, 반경: {}m, 페이지: {}", 
-                searchReq.getLatitude(), searchReq.getLongitude(), searchReq.getRadius(), pageReq);
 
         DbOffSet dbOffSet = setDbOffset(pageReq);
         
