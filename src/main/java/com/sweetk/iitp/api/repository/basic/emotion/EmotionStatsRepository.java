@@ -64,7 +64,7 @@ public class EmotionStatsRepository {
     private List<StatDataItemDB> toItems(List<Object[]> rows) {
         return rows.stream()
                 .map(row -> new StatDataItemDB(
-                        ((Number) row[0]).shortValue(),
+                        row[0] != null ? ((Number) row[0]).shortValue() : null,
                         (String) row[1],
                         (String) row[2],
                         (String) row[3],
@@ -72,7 +72,7 @@ public class EmotionStatsRepository {
                         (String) row[5],
                         row[6] != null ? row[6].toString() : null,
                         row[7] != null ? ((Date) row[7]).toLocalDate() : null,
-                        ((Number) row[8]).intValue()
+                        row[8] != null ? ((Number) row[8]).intValue() : null
                 ))
                 .collect(Collectors.toList());
     }

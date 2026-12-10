@@ -27,7 +27,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
         String ip = request.getRemoteAddr();
         Bucket bucket = rateLimitConfig.resolveBucket(ip);
 
-        if (bucket.tryConsume(1)) {
+        if (bucket != null && bucket.tryConsume(1)) {
             filterChain.doFilter(request, response);
         } else {
             throw new ApiException(ErrorCode.TOO_MANY_REQUESTS, "Rate limit exceeded");

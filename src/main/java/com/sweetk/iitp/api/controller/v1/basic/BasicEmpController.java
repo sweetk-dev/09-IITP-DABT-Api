@@ -1,6 +1,7 @@
 package com.sweetk.iitp.api.controller.v1.basic;
 
 
+import com.sweetk.iitp.api.util.StatYearParam;
 import com.sweetk.iitp.api.constant.ApiConstants;
 import com.sweetk.iitp.api.dto.basic.StatDataRes;
 import com.sweetk.iitp.api.dto.basic.StatInfo;
@@ -59,6 +60,7 @@ public class BasicEmpController extends BasicBaseController {
             Integer to,
             HttpServletRequest request) {
 
+            StatYearParam.check(from, to);
             StatDataRes statDataRes = empReadService.getEmpNatlLatest(from, to);
             return ResponseEntity.ok(ApiResDto.success(statDataRes));
     }
@@ -109,6 +111,7 @@ public class BasicEmpController extends BasicBaseController {
             Integer to,
             HttpServletRequest request) {
 
+            StatYearParam.check(from, to);
             StatDataRes statDataRes = empReadService.getEmpNatlPublicLatest(from, to);
             return ResponseEntity.ok(ApiResDto.success(statDataRes));
     }
@@ -160,6 +163,7 @@ public class BasicEmpController extends BasicBaseController {
             Integer to,
             HttpServletRequest request) {
 
+            StatYearParam.check(from, to);
             StatDataRes statDataRes = empReadService.getEmpNatlPrivateLatest(from, to);
             return ResponseEntity.ok(ApiResDto.success(statDataRes));
     }
@@ -211,6 +215,7 @@ public class BasicEmpController extends BasicBaseController {
             Integer to,
             HttpServletRequest request) {
 
+            StatYearParam.check(from, to);
             StatDataRes statDataRes = empReadService.getEmpNatlGovOrgLatest(from, to);
             return ResponseEntity.ok(ApiResDto.success(statDataRes));
     }
@@ -261,6 +266,7 @@ public class BasicEmpController extends BasicBaseController {
             Integer to,
             HttpServletRequest request) {
 
+            StatYearParam.check(from, to);
             StatDataRes statDataRes = empReadService.getEmpNatlDisTypeSevLatest(from, to);
             return ResponseEntity.ok(ApiResDto.success(statDataRes));
     }
@@ -311,6 +317,7 @@ public class BasicEmpController extends BasicBaseController {
             Integer to,
             HttpServletRequest request) {
 
+            StatYearParam.check(from, to);
             StatDataRes statDataRes = empReadService.getEmpNatlDisTypeIndustLatest(from, to);
             return ResponseEntity.ok(ApiResDto.success(statDataRes));
     }

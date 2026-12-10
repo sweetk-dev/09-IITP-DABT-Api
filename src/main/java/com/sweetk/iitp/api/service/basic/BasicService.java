@@ -6,6 +6,7 @@ import com.sweetk.iitp.api.dto.internal.StatDataItemDB;
 import com.sweetk.iitp.api.dto.internal.StatMetaCodeDB;
 import com.sweetk.iitp.api.exception.BusinessException;
 import com.sweetk.iitp.api.exception.ErrorCode;
+import com.sweetk.iitp.api.util.StatYearParam;
 import com.sweetk.iitp.api.config.ApiProperties;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -162,11 +163,18 @@ public class BasicService {
         if (from == null || from == 0 ) {
             if( to == null || to == 0 ) {
                 Integer deffrom = endDate - ApiConstants.Param.DEFAULT_STAT_REG_YEAR_PERIOD;
-                log.debug("[{}] :: from is null, DEF_SET_from = {}", reqFnc, deffrom);
                 return deffrom;
             }
 
             String detailMsg = String.format("from(%d), to(%d) are invalid ( allowed range is {%d} ~ {%d})", from, to, startDate, endDate);
+            log.error("[{}] :: {}", reqFnc, detailMsg);
+            throw new BusinessException(ErrorCode.INVALID_PARAMETER, detailMsg);
+        }
+
+        if (from < StatYearParam.MIN_YEAR || from > StatYearParam.MAX_YEAR
+                || (to != null && to != 0 && (to < StatYearParam.MIN_YEAR || to > StatYearParam.MAX_YEAR))) {
+            String detailMsg = String.format("from(%d), to(%d) are invalid (allowed year range is %d ~ %d)",
+                    from, to, StatYearParam.MIN_YEAR, StatYearParam.MAX_YEAR);
             log.error("[{}] :: {}", reqFnc, detailMsg);
             throw new BusinessException(ErrorCode.INVALID_PARAMETER, detailMsg);
         }
@@ -184,7 +192,7 @@ public class BasicService {
                 throw new BusinessException(ErrorCode.INVALID_PARAMETER, detailMsg);
             }
 
-            if ((to - from) > ApiConstants.Param.MAX_STAT_REQ_YEAR_PERIOD) {
+            if (Math.subtractExact(to, from) > ApiConstants.Param.MAX_STAT_REQ_YEAR_PERIOD) {
                 String detailMsg = String.format("from(%d), to(%d) are invalid (Max Period %d Year)", from, to, ApiConstants.Param.MAX_STAT_REQ_YEAR_PERIOD);
                 log.error("[{}] :: {}", reqFnc, detailMsg);
                 throw new BusinessException(ErrorCode.INVALID_PARAMETER, detailMsg);
@@ -246,7 +254,6 @@ public class BasicService {
         
         int limit = apiProperties.getStatsData() != null ? apiProperties.getStatsData().getLimitCount() : 0;
         if (limit > 0 && dataList.size() > limit) {
-            log.debug("데이터 리스트 크기({})가 limit({})를 초과하여 limit 크기로 제한합니다.", dataList.size(), limit);
             return dataList.stream().limit(limit).collect(Collectors.toList());
         }
         

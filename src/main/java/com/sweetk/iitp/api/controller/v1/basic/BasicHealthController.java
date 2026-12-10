@@ -1,6 +1,7 @@
 package com.sweetk.iitp.api.controller.v1.basic;
 
 
+import com.sweetk.iitp.api.util.StatYearParam;
 import com.sweetk.iitp.api.constant.ApiConstants;
 import com.sweetk.iitp.api.dto.basic.StatDataRes;
 import com.sweetk.iitp.api.dto.basic.StatInfo;
@@ -58,6 +59,7 @@ public class BasicHealthController extends BasicBaseController {
             Integer to,
             HttpServletRequest request) {
 
+            StatYearParam.check(from, to);
             StatDataRes statDataRes = healthReadService.getHealthMedicalUsageLatest(from, to);
             return ResponseEntity.ok(ApiResDto.success(statDataRes));
     }
@@ -108,6 +110,7 @@ public class BasicHealthController extends BasicBaseController {
             Integer to,
             HttpServletRequest request) {
 
+            StatYearParam.check(from, to);
             StatDataRes statDataRes = healthReadService.getHealthDiseaseCostSubLatest(from, to);
             return ResponseEntity.ok(ApiResDto.success(statDataRes));
     }
@@ -158,6 +161,7 @@ public class BasicHealthController extends BasicBaseController {
             Integer to,
             HttpServletRequest request) {
 
+            StatYearParam.check(from, to);
             StatDataRes statDataRes = healthReadService.getHealthSportExecTypeLatest(from, to);
             return ResponseEntity.ok(ApiResDto.success(statDataRes));
     }
@@ -208,6 +212,7 @@ public class BasicHealthController extends BasicBaseController {
             Integer to,
             HttpServletRequest request) {
 
+            StatYearParam.check(from, to);
             StatDataRes statDataRes = healthReadService.getHealthExrcBestAidLatest(from, to);
             return ResponseEntity.ok(ApiResDto.success(statDataRes));
     }

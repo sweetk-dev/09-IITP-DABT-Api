@@ -35,7 +35,6 @@ public class PoiTourBfFacilityReadService extends PoiService{
      *******************************/
      // 무장애 관광지 시설 ID로 조회
     public Optional<PoiTourBfFacility> findById(Integer fcltId) {
-        log.debug("무장애 관광지 시설 조회 요청 - ID: {}", fcltId);
         return tourBfFacilityRepository.findByIdToDto(fcltId);
     }
 
@@ -46,13 +45,11 @@ public class PoiTourBfFacilityReadService extends PoiService{
      *******************************/
     // 전체 무장애 관광지 시설 조회 (전체 결과)
     public List<PoiTourBfFacility> getAllTourBfFacilities() {
-        log.debug("전체 무장애 관광지 시설 조회 요청");
         return tourBfFacilityRepository.findAllToDto();
     }
 
     // 전체 무장애 관광지 시설 조회 (페이징)
     public PageRes<PoiTourBfFacility> getAllTourBfFacilitiesPaging(PageReq pageReq) {
-        log.debug("전체 무장애 관광지 시설 조회 요청 (페이징) - 페이지: {}", pageReq);
 
         DbOffSet dbOffSet = setDbOffset(pageReq);
 
@@ -74,7 +71,6 @@ public class PoiTourBfFacilityReadService extends PoiService{
             throw new BusinessException(ErrorCode.INVALID_INPUT_VALUE,"sidoCode(%s) not valid".formatted(sidoCode) );
         }
 
-        log.debug("시도별 무장애 관광지 시설 조회 요청 - 시도 코드: {}", sidoCode);
         
         return tourBfFacilityRepository.findBySidoCode(sidoCode);
     }
@@ -85,7 +81,6 @@ public class PoiTourBfFacilityReadService extends PoiService{
             throw new BusinessException(ErrorCode.INVALID_INPUT_VALUE,"sidoCode(%s) not valid".formatted(sidoCode) );
         }
 
-        log.debug("시도별 무장애 관광지 시설 조회 요청 (페이징) - 시도 코드: {}, 페이지: {}", sidoCode, pageReq);
 
         DbOffSet dbOffSet = setDbOffset(pageReq);
         
@@ -104,7 +99,6 @@ public class PoiTourBfFacilityReadService extends PoiService{
      *******************************/
      // 카테고리 기반 무장애 관광지 시설 검색 (전체 결과)
     public List<PoiTourBfFacility> getTourBfFacilitiesByCategory(PoiTourBfFacilitySearchCatReq searchReq) {
-        log.debug("무장애 관광지 시설 카테고리 검색 요청 - 검색조건: {}", searchReq);
 
         // 검색 조건이 없는 경우 빈 결과 반환
         if (!hasSearchConditions(searchReq)) {
@@ -125,7 +119,6 @@ public class PoiTourBfFacilityReadService extends PoiService{
 
      // 카테고리 기반 무장애 관광지 시설 검색 (페이징)
     public PageRes<PoiTourBfFacility> getTourBfFacilitiesByCategoryPaging(PoiTourBfFacilitySearchCatReq searchReq, PageReq pageReq) {
-        log.debug("무장애 관광지 시설 카테고리 검색 요청 (페이징) - 검색조건: {}, 페이지: {}", searchReq, pageReq);
 
         // 검색 조건이 없는 경우 빈 페이지 반환
         if ( !hasSearchConditions(searchReq)) {
@@ -160,8 +153,6 @@ public class PoiTourBfFacilityReadService extends PoiService{
      *******************************/
      // 위치 기반 무장애 관광지 시설 검색 (전체 결과)
     public List<PoiTourBfFacilityLocation> getTourBfFacilitiesByLocation(PoiTourBfFacilitySearchLocReq searchReq) {
-        log.debug("무장애 관광지 시설 위치 기반 검색 요청 - 위도: {}, 경도: {}, 반경: {}m",
-                searchReq.getLatitude(), searchReq.getLongitude(), searchReq.getRadius());
 
         return tourBfFacilityRepository.findByLocationWithConditions(
                 searchReq.getLatitude(),
@@ -180,8 +171,6 @@ public class PoiTourBfFacilityReadService extends PoiService{
 
      //  위치 기반 무장애 관광지 시설 검색 (페이징)
     public PageRes<PoiTourBfFacilityLocation> getTourBfFacilitiesByLocationPaging(PoiTourBfFacilitySearchLocReq searchReq, PageReq pageReq) {
-        log.debug("무장애 관광지 시설 위치 기반 검색 요청 (페이징) - 위도: {}, 경도: {}, 반경: {}m, 페이지: {}",
-                searchReq.getLatitude(), searchReq.getLongitude(), searchReq.getRadius(), pageReq);
 
         DbOffSet dbOffSet = setDbOffset(pageReq);
 
