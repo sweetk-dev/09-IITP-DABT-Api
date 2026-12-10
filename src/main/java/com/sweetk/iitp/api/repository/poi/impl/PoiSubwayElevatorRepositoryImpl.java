@@ -5,6 +5,7 @@ import com.sweetk.iitp.api.dto.internal.PoiPageResult;
 import com.sweetk.iitp.api.dto.poi.PoiSubwayElevator;
 import com.sweetk.iitp.api.dto.poi.PoiSubwayElevatorLocation;
 import com.sweetk.iitp.api.util.RepositoryUtils;
+import com.sweetk.iitp.api.util.SqlParams;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import lombok.extern.slf4j.Slf4j;
@@ -318,14 +319,15 @@ public class PoiSubwayElevatorRepositoryImpl implements PoiSubwayElevatorReposit
     public List<PoiSubwayElevator> findByCategoryConditions(String stationName, String sidoCode, 
                                                           Integer nodeTypeCode) {
         StringBuilder sql = new StringBuilder(ELEVATOR_QUERY);
-        sql = buildCategoryConditionsSql(sql, stationName, sidoCode, nodeTypeCode);
+        SqlParams params = new SqlParams();
+        sql = buildCategoryConditionsSql(sql, stationName, sidoCode, nodeTypeCode, params);
         sql.append(ELEVATOR_ORDER_BY);
 
         log.debug("[PoiSubwayElevator] 카테고리 조건 검색 쿼리: {}", sql);
 
         List<PoiSubwayElevator> entityList = new ArrayList<>();
         try (Connection conn = dataSource.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql.toString())) {
+             PreparedStatement ps = params.prepare(conn, sql.toString(), 1)) {
 
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
@@ -346,7 +348,8 @@ public class PoiSubwayElevatorRepositoryImpl implements PoiSubwayElevatorReposit
     public PoiPageResult<PoiSubwayElevator> findByCategoryConditionsWithPagingCount(
             String stationName, String sidoCode, Integer nodeTypeCode, int offset, int size) {
         StringBuilder sql = new StringBuilder(ELEVATOR_QUERY_WITH_COUNT);
-        sql = buildCategoryConditionsSql(sql, stationName, sidoCode, nodeTypeCode);
+        SqlParams params = new SqlParams();
+        sql = buildCategoryConditionsSql(sql, stationName, sidoCode, nodeTypeCode, params);
         sql.append(ELEVATOR_ORDER_BY);
         sql = RepositoryUtils.addQueryOffset(sql, offset, size);
 
@@ -355,7 +358,7 @@ public class PoiSubwayElevatorRepositoryImpl implements PoiSubwayElevatorReposit
         List<PoiSubwayElevator> entityList = new ArrayList<>();
         long totalCount = 0;
         try (Connection conn = dataSource.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql.toString())) {
+             PreparedStatement ps = params.prepare(conn, sql.toString(), 1)) {
 
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
@@ -388,7 +391,8 @@ public class PoiSubwayElevatorRepositoryImpl implements PoiSubwayElevatorReposit
                                                                       Double radius,
                                                                       String stationName, Integer nodeTypeCode) {
         StringBuilder sql = new StringBuilder(ELEVATOR_LOCATION_QUERY);
-        sql = buildCategoryConditionsSql(sql, stationName, null, nodeTypeCode);
+        SqlParams params = new SqlParams();
+        sql = buildCategoryConditionsSql(sql, stationName, null, nodeTypeCode, params);
         sql.append(distanceConfig.getDistanceFilterSql(latitude, longitude, radius));
         sql.append(ELEVATOR_ORDER_BY_DISTANCE);
 
@@ -396,7 +400,7 @@ public class PoiSubwayElevatorRepositoryImpl implements PoiSubwayElevatorReposit
         
         List<PoiSubwayElevatorLocation> entityList = new ArrayList<>();
         try (Connection conn = dataSource.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql.toString())) {
+             PreparedStatement ps = params.prepare(conn, sql.toString(), 3)) {
             
             // 거리 계산을 위한 파라미터 설정 (longitude, latitude)
             ps.setDouble(1, longitude);
@@ -424,7 +428,8 @@ public class PoiSubwayElevatorRepositoryImpl implements PoiSubwayElevatorReposit
                                                                                              String stationName, Integer nodeTypeCode,
                                                                                              int offset, int size) {
         StringBuilder sql = new StringBuilder(ELEVATOR_LOCATION_QUERY_WITH_COUNT);
-        sql = buildCategoryConditionsSql(sql, stationName, null, nodeTypeCode);
+        SqlParams params = new SqlParams();
+        sql = buildCategoryConditionsSql(sql, stationName, null, nodeTypeCode, params);
         sql.append(distanceConfig.getDistanceFilterSql(latitude, longitude, radius));
         sql.append(ELEVATOR_ORDER_BY_DISTANCE);
         sql = RepositoryUtils.addQueryOffset(sql, offset, size);
@@ -434,7 +439,7 @@ public class PoiSubwayElevatorRepositoryImpl implements PoiSubwayElevatorReposit
         List<PoiSubwayElevatorLocation> entityList = new ArrayList<>();
         long totalCount = 0;
         try (Connection conn = dataSource.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql.toString())) {
+             PreparedStatement ps = params.prepare(conn, sql.toString(), 3)) {
             
             // 거리 계산을 위한 파라미터 설정 (longitude, latitude)
             ps.setDouble(1, longitude);
@@ -512,17 +517,20 @@ public class PoiSubwayElevatorRepositoryImpl implements PoiSubwayElevatorReposit
     /**
      * 카테고리 조건 SQL 생성 (PreparedStatement용)
      */
-    private StringBuilder buildCategoryConditionsSql(StringBuilder sql, String stationName, String sidoCode, Integer nodeTypeCode) {
+    private StringBuilder buildCategoryConditionsSql(StringBuilder sql, String stationName, String sidoCode, Integer nodeTypeCode, SqlParams params) {
 
         if (stationName != null && !stationName.trim().isEmpty()) {
-            sql.append("AND station_name LIKE '%").append(RepositoryUtils.escapeSql(stationName)).append("%' ");
+            sql.append("AND station_name LIKE ? ");
+            params.addContains(stationName);
         }
         // 인덱스 활용을 위한 조건 순서 최적화
         if (sidoCode != null && !sidoCode.trim().isEmpty()) {
-            sql.append("AND sido_code = '").append(RepositoryUtils.escapeSql(sidoCode)).append("' ");
+            sql.append("AND sido_code = ? ");
+            params.add(sidoCode);
         }
         if (nodeTypeCode != null) {
-            sql.append("AND node_type_code = ").append(nodeTypeCode).append(" ");
+            sql.append("AND node_type_code = ? ");
+            params.add(nodeTypeCode);
         }
 
         return sql;

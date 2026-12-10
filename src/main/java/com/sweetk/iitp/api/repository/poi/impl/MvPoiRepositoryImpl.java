@@ -7,6 +7,7 @@ import com.sweetk.iitp.api.dto.internal.PoiPageResult;
 import com.sweetk.iitp.api.dto.poi.MvPoi;
 import com.sweetk.iitp.api.dto.poi.MvPoiLocation;
 import com.sweetk.iitp.api.util.RepositoryUtils;
+import com.sweetk.iitp.api.util.SqlParams;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import org.slf4j.Logger;
@@ -152,16 +153,17 @@ public class MvPoiRepositoryImpl implements MvPoiRepositoryCustom {
 
 
     public List<MvPoi> findByCategoryType(String categoryType) {
+        SqlParams params = new SqlParams();
         StringBuilder sql = new StringBuilder(SQL_MV_DTO_QUERY)
                 .append(" AND ")
-                .append(categoryCondition(categoryType))
+                .append(categoryCondition(categoryType, params))
                 .append(SQL_MV_ORDER_BY);
 
         log.debug("[MvPoi] 카테고리별 조회 쿼리: {}", sql);
 
         List<MvPoi> entityList = new ArrayList<>();
         try (Connection conn = dataSource.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql.toString())) {
+             PreparedStatement ps = params.prepare(conn, sql.toString(), 1)) {
 
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
@@ -179,9 +181,10 @@ public class MvPoiRepositoryImpl implements MvPoiRepositoryCustom {
 
 
     public PoiPageResult findByCategoryTypeWithPagingCount(String categoryType, int offset, int size) {
+        SqlParams params = new SqlParams();
         StringBuilder sql = new StringBuilder(SQL_MV_DTO_QUERY_WITH_COUNT)
                 .append(" AND ")
-                .append(categoryCondition(categoryType))
+                .append(categoryCondition(categoryType, params))
                 .append(SQL_MV_ORDER_BY);
         sql = RepositoryUtils.addQueryOffset(sql, offset, size);
 
@@ -190,7 +193,7 @@ public class MvPoiRepositoryImpl implements MvPoiRepositoryCustom {
         List<MvPoi> entityList = new ArrayList<>();
         long totalCount = 0L;
         try (Connection conn = dataSource.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql.toString())) {
+             PreparedStatement ps = params.prepare(conn, sql.toString(), 1)) {
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     if (totalCount == 0) {
@@ -212,13 +215,14 @@ public class MvPoiRepositoryImpl implements MvPoiRepositoryCustom {
     public List<MvPoi> findByCategoryAndSubCate(
             String category, String subCate, String name
     ) {
-        StringBuilder sql = getQueryFindByCategorySubCate(SQL_MV_DTO_QUERY_WITH_COUNT,category, subCate, name);
+        SqlParams params = new SqlParams();
+        StringBuilder sql = getQueryFindByCategorySubCate(SQL_MV_DTO_QUERY_WITH_COUNT, category, subCate, name, params);
 
         log.debug("[MvPoi] 카테고리 검색 실행 쿼리: {}", sql);
 
         List<MvPoi> entityList = new ArrayList<>();
         try (Connection conn = dataSource.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql.toString())) {
+             PreparedStatement ps = params.prepare(conn, sql.toString(), 1)) {
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     MvPoi poi = setMvPoi(rs);
@@ -236,7 +240,8 @@ public class MvPoiRepositoryImpl implements MvPoiRepositoryCustom {
     public PoiPageResult findByCategoryAndSubCateWithPagingCount(
             String category, String subCate, String name, int offset, int size
     ) {
-        StringBuilder sql = getQueryFindByCategorySubCate(SQL_MV_DTO_QUERY_WITH_COUNT,category, subCate, name);
+        SqlParams params = new SqlParams();
+        StringBuilder sql = getQueryFindByCategorySubCate(SQL_MV_DTO_QUERY_WITH_COUNT, category, subCate, name, params);
         sql = RepositoryUtils.addQueryOffset(sql, offset, size);
 
         log.debug("[MvPoi] 카테고리 검색(with count) 실행 쿼리: {}", sql);
@@ -244,7 +249,7 @@ public class MvPoiRepositoryImpl implements MvPoiRepositoryCustom {
         List<MvPoi> entityList = new ArrayList<>();
         long totalCount = 0L;
         try (Connection conn = dataSource.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql.toString())) {
+             PreparedStatement ps = params.prepare(conn, sql.toString(), 1)) {
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     if (totalCount == 0) {
@@ -270,7 +275,8 @@ public class MvPoiRepositoryImpl implements MvPoiRepositoryCustom {
                                                     Double latitude, Double longitude, Double radius) {
 
         StringBuilder sql = new StringBuilder(SQL_MV_LOCATION_QUERY);
-        sql = getQueryFindByLocCategory(sql, category, name);
+        SqlParams params = new SqlParams();
+        sql = getQueryFindByLocCategory(sql, category, name, params);
         sql.append(distanceConfig.getDistanceFilterSql(latitude, longitude, radius));
         sql.append(SQL_ORDER_BY_DISTANCE);
 
@@ -279,7 +285,7 @@ public class MvPoiRepositoryImpl implements MvPoiRepositoryCustom {
         List<MvPoiLocation> entityList = new ArrayList<>();
 
         try (Connection conn = dataSource.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql.toString())) {
+             PreparedStatement ps = params.prepare(conn, sql.toString(), 3)) {
             
             // 거리 계산을 위한 파라미터 설정 (longitude, latitude)
             ps.setDouble(1, longitude);
@@ -303,7 +309,8 @@ public class MvPoiRepositoryImpl implements MvPoiRepositoryCustom {
                                                                            Double latitude, Double longitude, Double radius, int offset, int size) {
 
         StringBuilder sql = new StringBuilder(SQL_MV_LOCATION_QUERY_WITH_COUNT);
-        sql = getQueryFindByLocCategory(sql, category, name);
+        SqlParams params = new SqlParams();
+        sql = getQueryFindByLocCategory(sql, category, name, params);
         sql.append(distanceConfig.getDistanceFilterSql(latitude, longitude, radius));
         sql.append(SQL_ORDER_BY_DISTANCE);
         sql = RepositoryUtils.addQueryOffset(sql, offset, size);
@@ -314,7 +321,7 @@ public class MvPoiRepositoryImpl implements MvPoiRepositoryCustom {
         long totalCount = 0;
 
         try (Connection conn = dataSource.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql.toString())) {
+             PreparedStatement ps = params.prepare(conn, sql.toString(), 3)) {
             
             // 거리 계산을 위한 파라미터 설정 (longitude, latitude)
             ps.setDouble(1, longitude);
@@ -340,43 +347,42 @@ public class MvPoiRepositoryImpl implements MvPoiRepositoryCustom {
 
 
     /**
-     * 카테고리 조건 — search_filter 에 그 카테고리 키가 있는가.
+     * 카테고리 조건 — search_filter 에 그 카테고리 키가 있는가. 키 값은 바인딩한다.
      * <p>jsonb 키 존재 연산자 {@code ?} 는 PreparedStatement 에서 바인딩 자리로 해석되므로 같은 뜻의 함수
-     * {@code jsonb_exists} 를 쓴다. 카테고리는 {@code MvPoiCategoryType} 코드만 들어오지만 따옴표는 이스케이프한다.</p>
+     * {@code jsonb_exists} 를 쓴다.</p>
      */
-    static String categoryCondition(String category) {
-        return "jsonb_exists(" + SQL_MV_CATEGORY_COL + ", '" + RepositoryUtils.escapeSql(category) + "')";
+    static String categoryCondition(String category, SqlParams params) {
+        params.add(category);
+        return "jsonb_exists(" + SQL_MV_CATEGORY_COL + ", ?)";
     }
 
-    private StringBuilder getQueryFindByCategorySubCate(String baseQuery, String category, String subCate, String name) {
+    private StringBuilder getQueryFindByCategorySubCate(String baseQuery, String category, String subCate, String name, SqlParams params) {
         StringBuilder sql = new StringBuilder(baseQuery);
         boolean hasCategory = category != null && !category.isEmpty();
         boolean hasSubCate = subCate != null && !subCate.isEmpty();
         boolean hasName = name != null && !name.isEmpty();
 
         if (hasCategory) {
-            sql.append("AND ").append(categoryCondition(category)).append(" ");
-            category = RepositoryUtils.escapeSql(category);
+            sql.append("AND ").append(categoryCondition(category, params)).append(" ");
             if (hasSubCate) {
-                String subItem = "";
                 if (subCate.contains(",")) {
                     String[] subCates = subCate.split(",");
                     sql.append("AND (");
                     for (int i = 0; i < subCates.length; i++) {
                         if (i > 0) sql.append(" OR ");
-                        subItem = RepositoryUtils.escapeSql(subCates[i].trim());
-                        sql.append(SQL_MV_CATEGORY_COL + "->>'").append(category).append("' = '").append(subItem).append("' ");
+                        sql.append(SQL_MV_CATEGORY_COL).append("->>CAST(? AS text) = ? ");
+                        params.add(category).add(subCates[i].trim());
                     }
                     sql.append(") ");
                 } else {
-                    subItem = RepositoryUtils.escapeSql(subCate.trim());
-                    sql.append("AND "+ SQL_MV_CATEGORY_COL +"->>'").append(category).append("' LIKE '%").append(subItem).append("%' ");
+                    sql.append("AND ").append(SQL_MV_CATEGORY_COL).append("->>CAST(? AS text) LIKE ? ");
+                    params.add(category).addContains(subCate.trim());
                 }
             }
         }
         if (hasName) {
-            name =  RepositoryUtils.escapeSql(name);
-            sql.append("AND title LIKE '%").append(name).append("%' ");
+            sql.append("AND title LIKE ? ");
+            params.addContains(name);
         }
         sql.append(SQL_MV_ORDER_BY);
 
@@ -384,13 +390,13 @@ public class MvPoiRepositoryImpl implements MvPoiRepositoryCustom {
     }
 
 
-    private StringBuilder getQueryFindByLocCategory(StringBuilder sql, String category, String name) {
+    private StringBuilder getQueryFindByLocCategory(StringBuilder sql, String category, String name, SqlParams params) {
         if (category != null && !category.isEmpty()) {
-            sql.append("AND ").append(categoryCondition(category)).append(" ");
+            sql.append("AND ").append(categoryCondition(category, params)).append(" ");
         }
         if (name != null && !name.isEmpty()) {
-            name = RepositoryUtils.escapeSql(name);
-            sql.append("AND title LIKE '%").append(name).append("%' ");
+            sql.append("AND title LIKE ? ");
+            params.addContains(name);
         }
         return sql;
     }

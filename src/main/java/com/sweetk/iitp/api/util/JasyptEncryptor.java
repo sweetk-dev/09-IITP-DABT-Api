@@ -20,13 +20,11 @@ public class JasyptEncryptor {
         
         try {
             String encryptedText = encrypt(plainText, password);
-            System.out.println("plain-text = [" + plainText + "]");
-            System.out.println("Encrypt-Key = [" + password + "]");
+            // 평문과 암호화 키는 화면에 다시 찍지 않는다(터미널 기록·로그에 남는다). 결과만 낸다.
             System.out.println("algorithm = PBEWITHHMACSHA512ANDAES_256");
             System.out.println("Encrypted text: " + encryptedText);
         } catch (Exception e) {
-            System.err.println("Encryption failed: " + e.getMessage());
-            e.printStackTrace();
+            System.err.println("Encryption failed: " + e.getClass().getSimpleName());
             System.exit(1);
         }
     }
