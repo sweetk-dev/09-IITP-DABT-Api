@@ -6,6 +6,7 @@ import com.sweetk.iitp.api.dto.internal.PoiPageResult;
 import com.sweetk.iitp.api.dto.poi.PoiPublicToilet;
 import com.sweetk.iitp.api.dto.poi.PoiPublicToiletLocation;
 import com.sweetk.iitp.api.util.RepositoryUtils;
+import com.sweetk.iitp.api.util.SqlParams;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import lombok.RequiredArgsConstructor;
@@ -243,14 +244,15 @@ public class PoiPublicToiletInfoRepositoryImpl implements PoiPublicToiletInfoRep
     public List<PoiPublicToilet> findByCategoryConditions(String toiletName, String sidoCode, PoiPublicToiletType toiletType,
                                                           String open24hYn) {
         StringBuilder sql = new StringBuilder(TOILET_QUERY);
-        sql = buildCategoryConditionsSql(sql, toiletName, sidoCode, toiletType, open24hYn);
+        SqlParams params = new SqlParams();
+        sql = buildCategoryConditionsSql(sql, toiletName, sidoCode, toiletType, open24hYn, params);
         sql.append(TOILET_ORDER_BY_NAME);
 
         log.debug("[PoiPublicToilet] 카테고리 검색 쿼리 (비페이징): {}", sql);
 
         List<PoiPublicToilet> entityList = new ArrayList<>();
         try (Connection conn = dataSource.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql.toString());
+             PreparedStatement ps = params.prepare(conn, sql.toString(), 1);
              ResultSet rs = ps.executeQuery()) {
 
             while (rs.next()) {
@@ -273,7 +275,8 @@ public class PoiPublicToiletInfoRepositoryImpl implements PoiPublicToiletInfoRep
             String open24hYn, int offset, int size) {
 
         StringBuilder sql = new StringBuilder(TOILET_QUERY_WITH_COUNT);
-        sql = buildCategoryConditionsSql(sql, toiletName, sidoCode, toiletType, open24hYn);
+        SqlParams params = new SqlParams();
+        sql = buildCategoryConditionsSql(sql, toiletName, sidoCode, toiletType, open24hYn, params);
         sql.append(TOILET_ORDER_BY_NAME);
         sql = RepositoryUtils.addQueryOffset(sql, offset, size);
 
@@ -283,7 +286,7 @@ public class PoiPublicToiletInfoRepositoryImpl implements PoiPublicToiletInfoRep
         long totalCount = 0;
 
         try (Connection conn = dataSource.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql.toString());
+             PreparedStatement ps = params.prepare(conn, sql.toString(), 1);
              ResultSet rs = ps.executeQuery()) {
 
             while (rs.next()) {
@@ -313,7 +316,8 @@ public class PoiPublicToiletInfoRepositoryImpl implements PoiPublicToiletInfoRep
                                                                                  Double radius, String toiletName,
                                                                                  PoiPublicToiletType toiletType, String open24hYn) {
         StringBuilder sql = new StringBuilder(TOILET_LOCATION_QUERY);
-        sql = buildCategoryConditionsSql(sql, toiletName, null, toiletType, open24hYn);
+        SqlParams params = new SqlParams();
+        sql = buildCategoryConditionsSql(sql, toiletName, null, toiletType, open24hYn, params);
         sql.append(distanceConfig.getDistanceFilterSql(latitude, longitude, radius));
         sql.append(TOILET_ORDER_BY_DISTANCE);
 
@@ -321,7 +325,7 @@ public class PoiPublicToiletInfoRepositoryImpl implements PoiPublicToiletInfoRep
 
         List<PoiPublicToiletLocation> entityList = new ArrayList<>();
         try (Connection conn = dataSource.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql.toString())) {
+             PreparedStatement ps = params.prepare(conn, sql.toString(), 3)) {
 
             // 거리 계산을 위한 파라미터 설정 (longitude, latitude)
             ps.setDouble(1, longitude);
@@ -348,7 +352,8 @@ public class PoiPublicToiletInfoRepositoryImpl implements PoiPublicToiletInfoRep
                                                                                            PoiPublicToiletType toiletType, String open24hYn,
                                                                                            int offset, int size) {
         StringBuilder sql = new StringBuilder(TOILET_LOCATION_QUERY_WITH_COUNT);
-        sql = buildCategoryConditionsSql(sql, toiletName, null, toiletType, open24hYn);
+        SqlParams params = new SqlParams();
+        sql = buildCategoryConditionsSql(sql, toiletName, null, toiletType, open24hYn, params);
         sql.append(distanceConfig.getDistanceFilterSql(latitude, longitude, radius));
         sql.append(TOILET_ORDER_BY_DISTANCE);
         sql = RepositoryUtils.addQueryOffset(sql, offset, size);
@@ -358,7 +363,7 @@ public class PoiPublicToiletInfoRepositoryImpl implements PoiPublicToiletInfoRep
         List<PoiPublicToiletLocation> entityList = new ArrayList<>();
         long totalCount = 0;
         try (Connection conn = dataSource.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql.toString())) {
+             PreparedStatement ps = params.prepare(conn, sql.toString(), 3)) {
 
             // 거리 계산을 위한 파라미터 설정 (longitude, latitude)
             ps.setDouble(1, longitude);
@@ -466,16 +471,19 @@ public class PoiPublicToiletInfoRepositoryImpl implements PoiPublicToiletInfoRep
 
     // Helper method to build category conditions SQL
     private StringBuilder buildCategoryConditionsSql(StringBuilder sql, String toiletName, String sidoCode,
-                                                     PoiPublicToiletType toiletType, String open24hYn) {
+                                                     PoiPublicToiletType toiletType, String open24hYn, SqlParams params) {
         // 인덱스 활용을 위한 조건 순서 최적화
         if (sidoCode != null && !sidoCode.trim().isEmpty()) {
-            sql.append("AND sido_code = '").append(RepositoryUtils.escapeSql(sidoCode)).append("' ");
+            sql.append("AND sido_code = ? ");
+            params.add(sidoCode);
         }
         if (toiletType != null) {
-            sql.append("AND toilet_type = '").append(RepositoryUtils.escapeSql(toiletType.getName())).append("' ");
+            sql.append("AND toilet_type = ? ");
+            params.add(toiletType.getName());
         }
         if (toiletName != null && !toiletName.trim().isEmpty()) {
-            sql.append("AND toilet_name LIKE '%").append(RepositoryUtils.escapeSql(toiletName)).append("%' ");
+            sql.append("AND toilet_name LIKE ? ");
+            params.addContains(toiletName);
         }
         if ("Y".equals(open24hYn)) {
             sql.append("AND open_time LIKE '%24시간%' ");

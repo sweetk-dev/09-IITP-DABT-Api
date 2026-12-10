@@ -30,8 +30,9 @@ spring:
     database: postgresql
     database-platform: org.hibernate.dialect.PostgreSQLDialect
     hibernate:
-      ddl-auto: update
-    show-sql: true
+      # 이 서비스는 조회 전용이다. 테이블 구조는 DB 레포의 SQL 로만 바꾼다(기동할 때 구조를 고치지 않는다).
+      ddl-auto: none
+    show-sql: false
     properties:
       hibernate:
         format_sql: true
