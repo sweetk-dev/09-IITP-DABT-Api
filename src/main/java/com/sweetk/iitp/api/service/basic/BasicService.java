@@ -6,6 +6,7 @@ import com.sweetk.iitp.api.dto.internal.StatDataItemDB;
 import com.sweetk.iitp.api.dto.internal.StatMetaCodeDB;
 import com.sweetk.iitp.api.exception.BusinessException;
 import com.sweetk.iitp.api.exception.ErrorCode;
+import com.sweetk.iitp.api.util.StatYearParam;
 import com.sweetk.iitp.api.config.ApiProperties;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -170,6 +171,14 @@ public class BasicService {
             throw new BusinessException(ErrorCode.INVALID_PARAMETER, detailMsg);
         }
 
+        if (from < StatYearParam.MIN_YEAR || from > StatYearParam.MAX_YEAR
+                || (to != null && to != 0 && (to < StatYearParam.MIN_YEAR || to > StatYearParam.MAX_YEAR))) {
+            String detailMsg = String.format("from(%d), to(%d) are invalid (allowed year range is %d ~ %d)",
+                    from, to, StatYearParam.MIN_YEAR, StatYearParam.MAX_YEAR);
+            log.error("[{}] :: {}", reqFnc, detailMsg);
+            throw new BusinessException(ErrorCode.INVALID_PARAMETER, detailMsg);
+        }
+
         if (from > endDate || from < startDate) {
             String detailMsg = String.format("from(%d) is invalid ( allowed range is {%d} ~ {%d})", from, startDate, endDate);
             log.error("[{}] :: {}", reqFnc, detailMsg);
@@ -183,7 +192,7 @@ public class BasicService {
                 throw new BusinessException(ErrorCode.INVALID_PARAMETER, detailMsg);
             }
 
-            if ((to - from) > ApiConstants.Param.MAX_STAT_REQ_YEAR_PERIOD) {
+            if (Math.subtractExact(to, from) > ApiConstants.Param.MAX_STAT_REQ_YEAR_PERIOD) {
                 String detailMsg = String.format("from(%d), to(%d) are invalid (Max Period %d Year)", from, to, ApiConstants.Param.MAX_STAT_REQ_YEAR_PERIOD);
                 log.error("[{}] :: {}", reqFnc, detailMsg);
                 throw new BusinessException(ErrorCode.INVALID_PARAMETER, detailMsg);
